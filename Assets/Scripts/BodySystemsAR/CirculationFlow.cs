@@ -10,8 +10,8 @@ namespace BodySystemsAR
     {
         const float CycleSeconds = 20f;
         const float PulmonarySeconds = 10f;
-        const int PulmonaryCount = 42;
-        const int SystemicCount = 56;
+        const int PulmonaryCount = 72;
+        const int SystemicCount = 96;
 
         static readonly Color OxygenPoor = new Color(0.29f, 0.47f, 0.74f, 0.92f);
         static readonly Color OxygenRich = new Color(0.78f, 0.18f, 0.2f, 0.92f);
@@ -49,17 +49,37 @@ namespace BodySystemsAR
             if (!ready)
                 return;
 
-            Beat();
-            Advance(pulmonary, pulmonaryParticles, pulmonaryPath, PulmonarySeconds, OxygenPoor, OxygenRich, 0.52f);
-            Advance(systemic, systemicParticles, systemicPath, CycleSeconds, OxygenRich, OxygenPoor, 0.48f);
+            Beat(Time.time);
+            Advance(pulmonary, pulmonaryParticles, pulmonaryPath, PulmonarySeconds, OxygenPoor, OxygenRich, 0.52f, Time.time);
+            Advance(systemic, systemicParticles, systemicPath, CycleSeconds, OxygenRich, OxygenPoor, 0.48f, Time.time);
         }
 
-        void Beat()
+        /// <summary>
+        /// Editor-only pose of the loop. Does not add scene UI.
+        /// </summary>
+        public void Preview(float seconds)
+        {
+            if (heart == null)
+                heart = transform.Find("Heart");
+            if (heart != null)
+                heartBaseScale = heart.localScale;
+            if (pulmonary == null || systemic == null)
+                CreateFlow();
+            ready = false;
+            BuildPaths();
+            if (!ready)
+                return;
+            Beat(seconds);
+            Advance(pulmonary, pulmonaryParticles, pulmonaryPath, PulmonarySeconds, OxygenPoor, OxygenRich, 0.52f, seconds);
+            Advance(systemic, systemicParticles, systemicPath, CycleSeconds, OxygenRich, OxygenPoor, 0.48f, seconds);
+        }
+
+        void Beat(float seconds)
         {
             if (heart == null)
                 return;
 
-            float phase = Mathf.Repeat(Time.time * 1.25f, 1f);
+            float phase = Mathf.Repeat(seconds * 1.25f, 1f);
             float systole = Mathf.Sin(phase * Mathf.PI);
             float squeeze = Mathf.Lerp(1f, 0.94f, systole);
             float shorten = Mathf.Lerp(1f, 0.96f, systole);
@@ -111,8 +131,8 @@ namespace BodySystemsAR
 
             pulmonaryParticles = new ParticleSystem.Particle[PulmonaryCount];
             systemicParticles = new ParticleSystem.Particle[SystemicCount];
-            Seed(pulmonary, pulmonaryParticles, 0.0042f);
-            Seed(systemic, systemicParticles, 0.0046f);
+            Seed(pulmonary, pulmonaryParticles, 0.0032f);
+            Seed(systemic, systemicParticles, 0.0034f);
             ready = true;
         }
 
@@ -141,7 +161,7 @@ namespace BodySystemsAR
             ParticleSystem.MainModule main = system.main;
             main.playOnAwake = false;
             main.loop = false;
-            main.maxParticles = 64;
+            main.maxParticles = 128;
             main.startLifetime = CycleSeconds;
             main.startSpeed = 0f;
             main.startSize = 0.0044f;
@@ -178,10 +198,10 @@ namespace BodySystemsAR
             float duration,
             Color firstColor,
             Color secondColor,
-            float colorSwitch)
+            float colorSwitch,
+            float now)
         {
             int count = system.GetParticles(particles);
-            float now = Time.time;
             for (int i = 0; i < count; i++)
             {
                 float u = Mathf.Repeat(now / duration + (i / (float)count), 1f);

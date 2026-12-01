@@ -52,6 +52,11 @@ namespace BodySystemsAR.EditorTools
             Build(force: true);
         }
 
+        public static bool RepairMetadata()
+        {
+            return RepairTargets();
+        }
+
         [InitializeOnLoadMethod]
         static void AutoBuild()
         {
@@ -181,9 +186,18 @@ namespace BodySystemsAR.EditorTools
                         continue;
                     SerializedObject serialized = new SerializedObject(target);
                     SerializedProperty trackable = serialized.FindProperty("mTrackableName");
-                    if (trackable != null && trackable.stringValue != Targets[i].Name)
+                    SerializedProperty width = serialized.FindProperty("mWidth");
+                    SerializedProperty height = serialized.FindProperty("mHeight");
+                    bool nameDiffers = trackable != null && trackable.stringValue != Targets[i].Name;
+                    bool widthDiffers = width != null && Mathf.Abs(width.floatValue - Targets[i].Width) > 0.0001f;
+                    bool heightDiffers = height != null && Mathf.Abs(height.floatValue - Targets[i].Height) > 0.0001f;
+                    if (nameDiffers || widthDiffers || heightDiffers)
                     {
                         ConfigureTarget(target, Targets[i], new StringBuilder());
+                        serialized.Update();
+                        float stored = serialized.FindProperty("mHeight").floatValue;
+                        if (Mathf.Abs(stored - Targets[i].Height) > 0.0005f)
+                            Debug.LogWarning(Targets[i].Name + " height stayed " + stored.ToString("0.000000") + " after repair.");
                         changed = true;
                     }
                 }
@@ -199,7 +213,7 @@ namespace BodySystemsAR.EditorTools
             SetFloat(serialized, "mWidth", def.Width);
             SetFloat(serialized, "mHeight", def.Height);
             if (def.Height > 0f)
-                SetFloat(serialized, "mAspectRatio", def.Width / def.Height);
+                SetFloat(serialized, "mAspectRatio", def.Height / def.Width);
             SerializedProperty type = serialized.FindProperty("mImageTargetType");
             if (type != null)
                 type.intValue = 0;

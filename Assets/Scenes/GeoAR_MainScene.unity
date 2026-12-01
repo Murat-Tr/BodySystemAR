@@ -193,6 +193,8 @@ GameObject:
   - component: {fileID: 251645111}
   - component: {fileID: 251645113}
   - component: {fileID: 251645112}
+  - component: {fileID: 251645115}
+  - component: {fileID: 251645114}
   m_Layer: 0
   m_Name: body_095_digestiveorgans
   m_TagString: Untagged
@@ -247,15 +249,53 @@ MonoBehaviour:
   mTrackableName: body_095_digestiveorgans
   mInitializedInEditor: 1
   mDataSetPath: BodySystemsAR
-  mAspectRatio: 0.699140
+  mAspectRatio: 1.430329
   mImageTargetType: 0
-  mWidth: 0.076000
+  mWidth: 0.076
   mHeight: 0.108705
   mRuntimeTexture: {fileID: 0}
   mMotionHint: 1
   mTrackingOptimization: 0
   mTrackingOptimizationNeedsUpgrade: 1
-  mPreview: {fileID: 2800000, guid: a9b2bf21e12d28049993c0ac3471bdea, type: 3}
+  mPreview: {fileID: 0}
+--- !u!114 &251645114
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 251645110}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 1778676317, guid: 8a9a760f95896c34689febc965510927, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Vuforia.Unity.Engine.dll::Vuforia.ImageTargetPreview
+  mObserverBehaviour: {fileID: 251645113}
+  mHiddenRoot: {fileID: 0}
+  mTargetName: body_095_digestiveorgans
+  mDatasetName: BodySystemsAR
+  mCastedBehaviour: {fileID: 251645113}
+  mMeshFilter: {fileID: 0}
+  mMeshRenderer: {fileID: 0}
+--- !u!114 &251645115
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 251645110}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 1778676317, guid: 8a9a760f95896c34689febc965510927, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Vuforia.Unity.Engine.dll::Vuforia.ImageTargetPreview
+  mObserverBehaviour: {fileID: 251645113}
+  mHiddenRoot: {fileID: 0}
+  mTargetName: body_095_digestiveorgans
+  mDatasetName: BodySystemsAR
+  mCastedBehaviour: {fileID: 251645113}
+  mMeshFilter: {fileID: 0}
+  mMeshRenderer: {fileID: 0}
 --- !u!1 &282610736
 GameObject:
   m_ObjectHideFlags: 0
@@ -364,6 +404,8 @@ GameObject:
   - component: {fileID: 309353944}
   - component: {fileID: 309353946}
   - component: {fileID: 309353945}
+  - component: {fileID: 309353948}
+  - component: {fileID: 309353947}
   m_Layer: 0
   m_Name: bodyr2_107_bloodcomponents
   m_TagString: Untagged
@@ -418,15 +460,53 @@ MonoBehaviour:
   mTrackableName: bodyr2_107_bloodcomponents
   mInitializedInEditor: 1
   mDataSetPath: BodySystemsAR
-  mAspectRatio: 1.744623
+  mAspectRatio: 0.57318985
   mImageTargetType: 0
-  mWidth: 0.158000
+  mWidth: 0.158
   mHeight: 0.090564
   mRuntimeTexture: {fileID: 0}
   mMotionHint: 1
   mTrackingOptimization: 0
   mTrackingOptimizationNeedsUpgrade: 1
-  mPreview: {fileID: 2800000, guid: 344f2a84ca39da0479888d6e63460bee, type: 3}
+  mPreview: {fileID: 0}
+--- !u!114 &309353947
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 309353943}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 1778676317, guid: 8a9a760f95896c34689febc965510927, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Vuforia.Unity.Engine.dll::Vuforia.ImageTargetPreview
+  mObserverBehaviour: {fileID: 309353946}
+  mHiddenRoot: {fileID: 0}
+  mTargetName: bodyr2_107_bloodcomponents
+  mDatasetName: BodySystemsAR
+  mCastedBehaviour: {fileID: 309353946}
+  mMeshFilter: {fileID: 0}
+  mMeshRenderer: {fileID: 0}
+--- !u!114 &309353948
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 309353943}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 1778676317, guid: 8a9a760f95896c34689febc965510927, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Vuforia.Unity.Engine.dll::Vuforia.ImageTargetPreview
+  mObserverBehaviour: {fileID: 309353946}
+  mHiddenRoot: {fileID: 0}
+  mTargetName: bodyr2_107_bloodcomponents
+  mDatasetName: BodySystemsAR
+  mCastedBehaviour: {fileID: 309353946}
+  mMeshFilter: {fileID: 0}
+  mMeshRenderer: {fileID: 0}
 --- !u!1 &317290186
 GameObject:
   m_ObjectHideFlags: 0
@@ -469,6 +549,8 @@ GameObject:
   - component: {fileID: 398729913}
   - component: {fileID: 398729915}
   - component: {fileID: 398729914}
+  - component: {fileID: 398729917}
+  - component: {fileID: 398729916}
   m_Layer: 0
   m_Name: bodyr2_122_lungstructure
   m_TagString: Untagged
@@ -523,15 +605,53 @@ MonoBehaviour:
   mTrackableName: bodyr2_122_lungstructure
   mInitializedInEditor: 1
   mDataSetPath: BodySystemsAR
-  mAspectRatio: 1.767939
+  mAspectRatio: 0.56563026
   mImageTargetType: 0
-  mWidth: 0.165000
+  mWidth: 0.165
   mHeight: 0.093329
   mRuntimeTexture: {fileID: 0}
   mMotionHint: 1
   mTrackingOptimization: 0
   mTrackingOptimizationNeedsUpgrade: 1
-  mPreview: {fileID: 2800000, guid: 8b13f1baeda63ce4b84210248c492620, type: 3}
+  mPreview: {fileID: 0}
+--- !u!114 &398729916
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 398729912}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 1778676317, guid: 8a9a760f95896c34689febc965510927, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Vuforia.Unity.Engine.dll::Vuforia.ImageTargetPreview
+  mObserverBehaviour: {fileID: 398729915}
+  mHiddenRoot: {fileID: 0}
+  mTargetName: bodyr2_122_lungstructure
+  mDatasetName: BodySystemsAR
+  mCastedBehaviour: {fileID: 398729915}
+  mMeshFilter: {fileID: 0}
+  mMeshRenderer: {fileID: 0}
+--- !u!114 &398729917
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 398729912}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 1778676317, guid: 8a9a760f95896c34689febc965510927, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Vuforia.Unity.Engine.dll::Vuforia.ImageTargetPreview
+  mObserverBehaviour: {fileID: 398729915}
+  mHiddenRoot: {fileID: 0}
+  mTargetName: bodyr2_122_lungstructure
+  mDatasetName: BodySystemsAR
+  mCastedBehaviour: {fileID: 398729915}
+  mMeshFilter: {fileID: 0}
+  mMeshRenderer: {fileID: 0}
 --- !u!1 &506298994
 GameObject:
   m_ObjectHideFlags: 0
@@ -887,6 +1007,8 @@ GameObject:
   - component: {fileID: 842274718}
   - component: {fileID: 842274720}
   - component: {fileID: 842274719}
+  - component: {fileID: 842274722}
+  - component: {fileID: 842274721}
   m_Layer: 0
   m_Name: bodyr2_145_liverpancreas
   m_TagString: Untagged
@@ -941,15 +1063,53 @@ MonoBehaviour:
   mTrackableName: bodyr2_145_liverpancreas
   mInitializedInEditor: 1
   mDataSetPath: BodySystemsAR
-  mAspectRatio: 0.942863
+  mAspectRatio: 1.0606
   mImageTargetType: 0
-  mWidth: 0.070000
+  mWidth: 0.07
   mHeight: 0.074242
   mRuntimeTexture: {fileID: 0}
   mMotionHint: 1
   mTrackingOptimization: 0
   mTrackingOptimizationNeedsUpgrade: 1
-  mPreview: {fileID: 2800000, guid: 12f884e4024cca74c9331e14c1af6c6b, type: 3}
+  mPreview: {fileID: 0}
+--- !u!114 &842274721
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 842274717}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 1778676317, guid: 8a9a760f95896c34689febc965510927, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Vuforia.Unity.Engine.dll::Vuforia.ImageTargetPreview
+  mObserverBehaviour: {fileID: 842274720}
+  mHiddenRoot: {fileID: 0}
+  mTargetName: bodyr2_145_liverpancreas
+  mDatasetName: BodySystemsAR
+  mCastedBehaviour: {fileID: 842274720}
+  mMeshFilter: {fileID: 0}
+  mMeshRenderer: {fileID: 0}
+--- !u!114 &842274722
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 842274717}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 1778676317, guid: 8a9a760f95896c34689febc965510927, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Vuforia.Unity.Engine.dll::Vuforia.ImageTargetPreview
+  mObserverBehaviour: {fileID: 842274720}
+  mHiddenRoot: {fileID: 0}
+  mTargetName: bodyr2_145_liverpancreas
+  mDatasetName: BodySystemsAR
+  mCastedBehaviour: {fileID: 842274720}
+  mMeshFilter: {fileID: 0}
+  mMeshRenderer: {fileID: 0}
 --- !u!1 &1047613944
 GameObject:
   m_ObjectHideFlags: 0
@@ -1010,6 +1170,8 @@ GameObject:
   - component: {fileID: 1170436482}
   - component: {fileID: 1170436484}
   - component: {fileID: 1170436483}
+  - component: {fileID: 1170436486}
+  - component: {fileID: 1170436485}
   m_Layer: 0
   m_Name: body_104_bloodvessels
   m_TagString: Untagged
@@ -1064,15 +1226,53 @@ MonoBehaviour:
   mTrackableName: body_104_bloodvessels
   mInitializedInEditor: 1
   mDataSetPath: BodySystemsAR
-  mAspectRatio: 0.478753
+  mAspectRatio: 2.088758
   mImageTargetType: 0
-  mWidth: 0.046700
+  mWidth: 0.0467
   mHeight: 0.097545
   mRuntimeTexture: {fileID: 0}
   mMotionHint: 1
   mTrackingOptimization: 0
   mTrackingOptimizationNeedsUpgrade: 1
-  mPreview: {fileID: 2800000, guid: 850e4eefb79ec2c4f88e81bd45fa20d0, type: 3}
+  mPreview: {fileID: 0}
+--- !u!114 &1170436485
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1170436481}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 1778676317, guid: 8a9a760f95896c34689febc965510927, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Vuforia.Unity.Engine.dll::Vuforia.ImageTargetPreview
+  mObserverBehaviour: {fileID: 1170436484}
+  mHiddenRoot: {fileID: 0}
+  mTargetName: body_104_bloodvessels
+  mDatasetName: BodySystemsAR
+  mCastedBehaviour: {fileID: 1170436484}
+  mMeshFilter: {fileID: 0}
+  mMeshRenderer: {fileID: 0}
+--- !u!114 &1170436486
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1170436481}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 1778676317, guid: 8a9a760f95896c34689febc965510927, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Vuforia.Unity.Engine.dll::Vuforia.ImageTargetPreview
+  mObserverBehaviour: {fileID: 1170436484}
+  mHiddenRoot: {fileID: 0}
+  mTargetName: body_104_bloodvessels
+  mDatasetName: BodySystemsAR
+  mCastedBehaviour: {fileID: 1170436484}
+  mMeshFilter: {fileID: 0}
+  mMeshRenderer: {fileID: 0}
 --- !u!1 &1204092227
 GameObject:
   m_ObjectHideFlags: 0
@@ -1332,6 +1532,8 @@ GameObject:
   - component: {fileID: 1457216693}
   - component: {fileID: 1457216695}
   - component: {fileID: 1457216694}
+  - component: {fileID: 1457216697}
+  - component: {fileID: 1457216696}
   m_Layer: 0
   m_Name: body_121_respiratory
   m_TagString: Untagged
@@ -1386,15 +1588,53 @@ MonoBehaviour:
   mTrackableName: body_121_respiratory
   mInitializedInEditor: 1
   mDataSetPath: BodySystemsAR
-  mAspectRatio: 0.815441
+  mAspectRatio: 1.2263303
   mImageTargetType: 0
-  mWidth: 0.073300
-  mHeight: 0.089890
+  mWidth: 0.0733
+  mHeight: 0.08989
   mRuntimeTexture: {fileID: 0}
   mMotionHint: 1
   mTrackingOptimization: 0
   mTrackingOptimizationNeedsUpgrade: 1
-  mPreview: {fileID: 2800000, guid: b7d0d2357aa5fdd44a14415f1bd396ae, type: 3}
+  mPreview: {fileID: 0}
+--- !u!114 &1457216696
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1457216692}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 1778676317, guid: 8a9a760f95896c34689febc965510927, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Vuforia.Unity.Engine.dll::Vuforia.ImageTargetPreview
+  mObserverBehaviour: {fileID: 1457216695}
+  mHiddenRoot: {fileID: 0}
+  mTargetName: body_121_respiratory
+  mDatasetName: BodySystemsAR
+  mCastedBehaviour: {fileID: 1457216695}
+  mMeshFilter: {fileID: 0}
+  mMeshRenderer: {fileID: 0}
+--- !u!114 &1457216697
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1457216692}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 1778676317, guid: 8a9a760f95896c34689febc965510927, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Vuforia.Unity.Engine.dll::Vuforia.ImageTargetPreview
+  mObserverBehaviour: {fileID: 1457216695}
+  mHiddenRoot: {fileID: 0}
+  mTargetName: body_121_respiratory
+  mDatasetName: BodySystemsAR
+  mCastedBehaviour: {fileID: 1457216695}
+  mMeshFilter: {fileID: 0}
+  mMeshRenderer: {fileID: 0}
 --- !u!1 &1478271142
 GameObject:
   m_ObjectHideFlags: 0
@@ -1494,6 +1734,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1529973355}
+  - component: {fileID: 1529973356}
   m_Layer: 0
   m_Name: BodySystemsTargets
   m_TagString: Untagged
@@ -1526,6 +1767,18 @@ Transform:
   - {fileID: 842274718}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1529973356
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1529973354}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8a71de50ef8375d4c8d3180c511fd63c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BodySystemsAR.ArSessionProbe
 --- !u!1 &1551545180
 GameObject:
   m_ObjectHideFlags: 0
@@ -1537,6 +1790,8 @@ GameObject:
   - component: {fileID: 1551545181}
   - component: {fileID: 1551545183}
   - component: {fileID: 1551545182}
+  - component: {fileID: 1551545185}
+  - component: {fileID: 1551545184}
   m_Layer: 0
   m_Name: bodyr2_133_auxiliaryorgans
   m_TagString: Untagged
@@ -1591,15 +1846,53 @@ MonoBehaviour:
   mTrackableName: bodyr2_133_auxiliaryorgans
   mInitializedInEditor: 1
   mDataSetPath: BodySystemsAR
-  mAspectRatio: 2.310909
+  mAspectRatio: 0.43273005
   mImageTargetType: 0
-  mWidth: 0.163000
+  mWidth: 0.163
   mHeight: 0.070535
   mRuntimeTexture: {fileID: 0}
   mMotionHint: 1
   mTrackingOptimization: 0
   mTrackingOptimizationNeedsUpgrade: 1
-  mPreview: {fileID: 2800000, guid: a4df14a095edbc340921e7d8804bd4f1, type: 3}
+  mPreview: {fileID: 0}
+--- !u!114 &1551545184
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1551545180}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 1778676317, guid: 8a9a760f95896c34689febc965510927, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Vuforia.Unity.Engine.dll::Vuforia.ImageTargetPreview
+  mObserverBehaviour: {fileID: 1551545183}
+  mHiddenRoot: {fileID: 0}
+  mTargetName: bodyr2_133_auxiliaryorgans
+  mDatasetName: BodySystemsAR
+  mCastedBehaviour: {fileID: 1551545183}
+  mMeshFilter: {fileID: 0}
+  mMeshRenderer: {fileID: 0}
+--- !u!114 &1551545185
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1551545180}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 1778676317, guid: 8a9a760f95896c34689febc965510927, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Vuforia.Unity.Engine.dll::Vuforia.ImageTargetPreview
+  mObserverBehaviour: {fileID: 1551545183}
+  mHiddenRoot: {fileID: 0}
+  mTargetName: bodyr2_133_auxiliaryorgans
+  mDatasetName: BodySystemsAR
+  mCastedBehaviour: {fileID: 1551545183}
+  mMeshFilter: {fileID: 0}
+  mMeshRenderer: {fileID: 0}
 --- !u!1 &1775807097
 GameObject:
   m_ObjectHideFlags: 0
@@ -1611,6 +1904,8 @@ GameObject:
   - component: {fileID: 1775807098}
   - component: {fileID: 1775807100}
   - component: {fileID: 1775807099}
+  - component: {fileID: 1775807102}
+  - component: {fileID: 1775807101}
   m_Layer: 0
   m_Name: body_099_healthynutrition
   m_TagString: Untagged
@@ -1665,15 +1960,53 @@ MonoBehaviour:
   mTrackableName: body_099_healthynutrition
   mInitializedInEditor: 1
   mDataSetPath: BodySystemsAR
-  mAspectRatio: 1.196566
+  mAspectRatio: 0.835725
   mImageTargetType: 0
-  mWidth: 0.053100
+  mWidth: 0.0531
   mHeight: 0.044377
   mRuntimeTexture: {fileID: 0}
   mMotionHint: 1
   mTrackingOptimization: 0
   mTrackingOptimizationNeedsUpgrade: 1
-  mPreview: {fileID: 2800000, guid: 160f1cb022cb7f1469a2e4f0308054d2, type: 3}
+  mPreview: {fileID: 0}
+--- !u!114 &1775807101
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1775807097}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 1778676317, guid: 8a9a760f95896c34689febc965510927, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Vuforia.Unity.Engine.dll::Vuforia.ImageTargetPreview
+  mObserverBehaviour: {fileID: 1775807100}
+  mHiddenRoot: {fileID: 0}
+  mTargetName: body_099_healthynutrition
+  mDatasetName: BodySystemsAR
+  mCastedBehaviour: {fileID: 1775807100}
+  mMeshFilter: {fileID: 0}
+  mMeshRenderer: {fileID: 0}
+--- !u!114 &1775807102
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1775807097}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 1778676317, guid: 8a9a760f95896c34689febc965510927, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Vuforia.Unity.Engine.dll::Vuforia.ImageTargetPreview
+  mObserverBehaviour: {fileID: 1775807100}
+  mHiddenRoot: {fileID: 0}
+  mTargetName: body_099_healthynutrition
+  mDatasetName: BodySystemsAR
+  mCastedBehaviour: {fileID: 1775807100}
+  mMeshFilter: {fileID: 0}
+  mMeshRenderer: {fileID: 0}
 --- !u!1 &1810621917
 GameObject:
   m_ObjectHideFlags: 0
@@ -1775,6 +2108,8 @@ GameObject:
   - component: {fileID: 1833248366}
   - component: {fileID: 1833248368}
   - component: {fileID: 1833248367}
+  - component: {fileID: 1833248370}
+  - component: {fileID: 1833248369}
   m_Layer: 0
   m_Name: bodyr2_132_urinary
   m_TagString: Untagged
@@ -1829,15 +2164,53 @@ MonoBehaviour:
   mTrackableName: bodyr2_132_urinary
   mInitializedInEditor: 1
   mDataSetPath: BodySystemsAR
-  mAspectRatio: 0.954289
+  mAspectRatio: 1.0479006
   mImageTargetType: 0
-  mWidth: 0.171000
+  mWidth: 0.171
   mHeight: 0.179191
   mRuntimeTexture: {fileID: 0}
   mMotionHint: 1
   mTrackingOptimization: 0
   mTrackingOptimizationNeedsUpgrade: 1
-  mPreview: {fileID: 2800000, guid: 16651a69625a48c4ab778a907f7f432d, type: 3}
+  mPreview: {fileID: 0}
+--- !u!114 &1833248369
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1833248365}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 1778676317, guid: 8a9a760f95896c34689febc965510927, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Vuforia.Unity.Engine.dll::Vuforia.ImageTargetPreview
+  mObserverBehaviour: {fileID: 1833248368}
+  mHiddenRoot: {fileID: 0}
+  mTargetName: bodyr2_132_urinary
+  mDatasetName: BodySystemsAR
+  mCastedBehaviour: {fileID: 1833248368}
+  mMeshFilter: {fileID: 0}
+  mMeshRenderer: {fileID: 0}
+--- !u!114 &1833248370
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1833248365}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 1778676317, guid: 8a9a760f95896c34689febc965510927, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Vuforia.Unity.Engine.dll::Vuforia.ImageTargetPreview
+  mObserverBehaviour: {fileID: 1833248368}
+  mHiddenRoot: {fileID: 0}
+  mTargetName: bodyr2_132_urinary
+  mDatasetName: BodySystemsAR
+  mCastedBehaviour: {fileID: 1833248368}
+  mMeshFilter: {fileID: 0}
+  mMeshRenderer: {fileID: 0}
 --- !u!1 &1866943735
 GameObject:
   m_ObjectHideFlags: 0
@@ -1939,6 +2312,8 @@ GameObject:
   - component: {fileID: 1868145469}
   - component: {fileID: 1868145471}
   - component: {fileID: 1868145470}
+  - component: {fileID: 1868145473}
+  - component: {fileID: 1868145472}
   m_Layer: 0
   m_Name: body_105_circulation
   m_TagString: Untagged
@@ -1993,15 +2368,53 @@ MonoBehaviour:
   mTrackableName: body_105_circulation
   mInitializedInEditor: 1
   mDataSetPath: BodySystemsAR
-  mAspectRatio: 0.425373
+  mAspectRatio: 2.3508773
   mImageTargetType: 0
-  mWidth: 0.062700
-  mHeight: 0.147400
+  mWidth: 0.0627
+  mHeight: 0.1474
   mRuntimeTexture: {fileID: 0}
   mMotionHint: 1
   mTrackingOptimization: 0
-  mTrackingOptimizationNeedsUpgrade: 1
-  mPreview: {fileID: 2800000, guid: b9a00e01342c24444b89862a359d4e85, type: 3}
+  mTrackingOptimizationNeedsUpgrade: 0
+  mPreview: {fileID: 0}
+--- !u!114 &1868145472
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1868145468}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 1778676317, guid: 8a9a760f95896c34689febc965510927, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Vuforia.Unity.Engine.dll::Vuforia.ImageTargetPreview
+  mObserverBehaviour: {fileID: 1868145471}
+  mHiddenRoot: {fileID: 0}
+  mTargetName: body_105_circulation
+  mDatasetName: BodySystemsAR
+  mCastedBehaviour: {fileID: 1868145471}
+  mMeshFilter: {fileID: 0}
+  mMeshRenderer: {fileID: 0}
+--- !u!114 &1868145473
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1868145468}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 1778676317, guid: 8a9a760f95896c34689febc965510927, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Vuforia.Unity.Engine.dll::Vuforia.ImageTargetPreview
+  mObserverBehaviour: {fileID: 1868145471}
+  mHiddenRoot: {fileID: 0}
+  mTargetName: body_105_circulation
+  mDatasetName: BodySystemsAR
+  mCastedBehaviour: {fileID: 1868145471}
+  mMeshFilter: {fileID: 0}
+  mMeshRenderer: {fileID: 0}
 --- !u!1 &1904804057
 GameObject:
   m_ObjectHideFlags: 0

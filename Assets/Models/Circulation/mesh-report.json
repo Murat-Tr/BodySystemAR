@@ -1,6 +1,6 @@
 {
-  "sourceHeart": "D:\\UnityProjects\\GeoAR\\Assets\\Models\\Circulation\\heart.glb",
-  "sourceRespiratory": "D:\\UnityProjects\\GeoAR\\Assets\\Models\\Circulation\\resp.glb",
+  "sourceHeart": "D:\\UnityProjects\\GeoAR\\Assets\\Models\\Circulation\\Source\\heart.glb",
+  "sourceRespiratory": "D:\\UnityProjects\\GeoAR\\Assets\\Models\\Circulation\\Source\\resp.glb",
   "center": [
     0.0198974609375,
     1.3280029296875,

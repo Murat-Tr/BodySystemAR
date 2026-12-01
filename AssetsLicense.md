@@ -30,7 +30,7 @@ Mavi renk yalnızca oksijence fakir kanın şematik gösterimidir; damar modelle
 ## Bu projedeki uyarlama
 
 Kalp ve akciğer örgüleri meshopt sıkıştırmasından çözüldü, kalp yaklaşık 9 cm yüksekliğe ölçeklendi, akciğerler aynı ölçekle kendi merkezine alındı.
-Mobil hedef (en az 30 FPS) için yüzeyler ızgara kümeleme ile sadeleştirildi: kalp odacıkları yaklaşık 5–6 bin üçgen, damarlar yaklaşık 7 bin, her akciğer yaklaşık 5–6 bin üçgen.
+Mobil hedef için yüzeyler ızgara kümeleme ile sadeleştirildi: kulakçıklar yaklaşık 14 bin, karıncıklar yaklaşık 15 bin, büyük damarlar yaklaşık 12 bin, sağ akciğer yaklaşık 21 bin, sol akciğer yaklaşık 18 bin üçgen.
 Bu sadeleştirme şekli korur; ilkel küp veya küre değildir.
 Türetilmiş OBJ dosyaları CC BY-SA 4.0 ile paylaşılır. Uygulama kodu bu lisansın kapsamında değildir.
 
