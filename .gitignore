@@ -36,3 +36,7 @@ Thumbs.db
 
 # Unity MCP local
 .claude/settings.local.json
+
+# Vuforia license key is stored in this local asset
+Assets/Resources/VuforiaConfiguration.asset
+Assets/Resources/VuforiaConfiguration.asset.meta
