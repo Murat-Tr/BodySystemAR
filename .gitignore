@@ -40,3 +40,6 @@ Thumbs.db
 # Vuforia license key is stored in this local asset
 Assets/Resources/VuforiaConfiguration.asset
 Assets/Resources/VuforiaConfiguration.asset.meta
+
+# Copyrighted textbook PDF and Image Target masters
+SourceMaterials/

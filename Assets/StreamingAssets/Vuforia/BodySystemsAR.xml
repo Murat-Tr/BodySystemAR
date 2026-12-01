@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<QCARConfig>
+  <Tracking>
+    <ImageTarget name="bodyr2_107_bloodcomponents" size="0.158000 0.090564" />
+    <ImageTarget name="bodyr2_148_bodypuzzle" size="0.183000 0.154807" />
+    <ImageTarget name="bodyr2_145_liverpancreas" size="0.070000 0.074242" />
+    <ImageTarget name="bodyr2_143_digestivenumbers" size="0.088000 0.088675" />
+    <ImageTarget name="bodyr2_122_lungstructure" size="0.165000 0.093329" />
+    <ImageTarget name="bodyr2_122_breathing" size="0.169000 0.099560" />
+    <ImageTarget name="bodyr2_137_excretionhealth" size="0.157000 0.194155" />
+    <ImageTarget name="bodyr2_129_waterbalance" size="0.183000 0.118933" />
+    <ImageTarget name="bodyr2_133_auxiliaryorgans" size="0.163000 0.070535" />
+    <ImageTarget name="bodyr2_132_urinary" size="0.171000 0.179191" />
+    <ImageTarget name="body_133_skin" size="0.022100 0.016342" />
+    <ImageTarget name="body_121_respiratory" size="0.073300 0.089890" />
+    <ImageTarget name="body_107_bloodcomponents" size="0.023900 0.080505" />
+    <ImageTarget name="body_104_bloodvessels" size="0.046700 0.097545" />
+    <ImageTarget name="body_093_stomach" size="0.024000 0.024821" />
+    <ImageTarget name="body_092_liver" size="0.046000 0.026855" />
+    <ImageTarget name="body_132_urinary" size="0.074400 0.106939" />
+    <ImageTarget name="body_122_lungs" size="0.111100 0.072008" />
+    <ImageTarget name="body_105_circulation" size="0.062700 0.147400" />
+    <ImageTarget name="body_099_healthynutrition" size="0.053100 0.044377" />
+    <ImageTarget name="body_095_digestiveorgans" size="0.076000 0.108705" />
+    <ImageTarget name="body_page_92" size="0.195000 0.274980" />
+    <ImageTarget name="body_page_91" size="0.195000 0.274980" />
+  </Tracking>
+</QCARConfig>
