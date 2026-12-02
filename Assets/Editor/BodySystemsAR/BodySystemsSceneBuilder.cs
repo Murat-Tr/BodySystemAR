@@ -99,11 +99,15 @@ namespace BodySystemsAR.EditorTools
                 : null;
             if (!force && existing != null && existing.transform.childCount >= Targets.Length && circulation != null)
             {
-                if (RepairTargets())
+                bool repaired = RepairTargets();
+                bool refreshed = RefreshCirculationModel();
+                if (repaired || refreshed)
                 {
                     EditorSceneManager.MarkSceneDirty(scene);
                     EditorSceneManager.SaveScene(scene);
-                    Debug.Log("BodySystemsAR target metadata repaired.");
+                    Debug.Log(refreshed
+                        ? "BodySystemsAR circulation model refreshed."
+                        : "BodySystemsAR target metadata repaired.");
                 }
                 return;
             }
@@ -244,22 +248,48 @@ namespace BodySystemsAR.EditorTools
                 property.floatValue = value;
         }
 
+        static readonly string[] CirculationMeshes =
+        {
+            "RightAtrium", "LeftAtrium", "RightVentricle", "LeftVentricle",
+            "AscendingAorta", "AorticArch", "ThoracicAorta",
+            "PulmonaryTrunk", "RightPulmonaryArtery", "LeftPulmonaryArtery",
+            "SuperiorVenaCava", "InferiorVenaCava", "RightPulmonaryVeins", "LeftPulmonaryVeins",
+            "LungRight", "LungLeft"
+        };
+
+        public static bool RefreshCirculationModel()
+        {
+            GameObject content = GameObject.Find("body_105_circulation/ARContent");
+            if (content == null)
+                return false;
+            Transform model = content.transform.Find("Model");
+            bool current = model != null && model.Find("Heart/RightVentricle") != null && model.Find("LungRight") != null;
+            bool assetsReady = AssetDatabase.LoadAssetAtPath<GameObject>(ModelDir + "RightVentricle.obj") != null
+                && AssetDatabase.LoadAssetAtPath<GameObject>(ModelDir + "LungRight.obj") != null;
+            if (!assetsReady || current)
+                return false;
+
+            PrepareModels();
+            if (model != null)
+                UnityEngine.Object.DestroyImmediate(model.gameObject);
+            BuildCirculation(content.transform, new StringBuilder());
+            return true;
+        }
+
         static void PrepareModels()
         {
-            string[] names = { "HeartAtria", "HeartVentricles", "HeartVessels", "LungLeft", "LungRight" };
-            foreach (string name in names)
+            for (int i = 0; i < CirculationMeshes.Length; i++)
             {
-                string path = ModelDir + name + ".obj";
+                string path = ModelDir + CirculationMeshes[i] + ".obj";
                 ModelImporter importer = AssetImporter.GetAtPath(path) as ModelImporter;
                 if (importer == null)
                     continue;
                 importer.materialImportMode = ModelImporterMaterialImportMode.None;
-                importer.importNormals = ModelImporterNormals.Calculate;
-                importer.normalCalculationMode = ModelImporterNormalCalculationMode.AreaAndAngleWeighted;
+                importer.importNormals = ModelImporterNormals.Import;
                 importer.importTangents = ModelImporterTangents.None;
                 importer.importCameras = false;
                 importer.importLights = false;
-                importer.meshCompression = ModelImporterMeshCompression.Medium;
+                importer.meshCompression = ModelImporterMeshCompression.Off;
                 importer.indexFormat = ModelImporterIndexFormat.UInt16;
                 importer.SaveAndReimport();
             }
@@ -296,12 +326,16 @@ namespace BodySystemsAR.EditorTools
             if (!AssetDatabase.IsValidFolder("Assets/Materials/Circulation"))
                 AssetDatabase.CreateFolder("Assets/Materials", "Circulation");
 
-            Material atria = Tissue("HeartAtria.mat", new Color(0.64f, 0.34f, 0.36f));
-            Material ventricles = Tissue("HeartVentricles.mat", new Color(0.72f, 0.26f, 0.28f));
-            Material vessels = Tissue("HeartVessels.mat", new Color(0.62f, 0.30f, 0.32f));
-            Material lungs = Tissue("LungTissue.mat", new Color(0.80f, 0.66f, 0.68f));
-            Material rich = ParticleMaterial("OxygenRich.mat", new Color(0.78f, 0.18f, 0.2f, 0.92f));
-            Material poor = ParticleMaterial("OxygenPoor.mat", new Color(0.29f, 0.47f, 0.74f, 0.92f));
+            Material atria = Tissue("HeartAtria.mat", new Color(0.72f, 0.4f, 0.42f), 0.42f);
+            Material ventricles = Tissue("HeartVentricles.mat", new Color(0.62f, 0.18f, 0.2f), 0.38f);
+            Material aorta = Tissue("Aorta.mat", new Color(0.7f, 0.24f, 0.26f), 0.4f);
+            Material pulmonary = Tissue("PulmonaryArtery.mat", new Color(0.66f, 0.3f, 0.34f), 0.38f);
+            Material veins = Tissue("GreatVeins.mat", new Color(0.55f, 0.28f, 0.34f), 0.34f);
+            Material lungs = Tissue("LungTissue.mat", new Color(0.84f, 0.68f, 0.7f), 0.46f);
+            Material rich = ParticleMaterial("OxygenRich.mat", new Color(0.78f, 0.18f, 0.2f, 0.95f));
+            Material poor = ParticleMaterial("OxygenPoor.mat", new Color(0.29f, 0.47f, 0.74f, 0.95f));
+            Material vesselRich = VesselMaterial("VesselOxygenRich.mat", new Color(0.78f, 0.18f, 0.2f, 0.38f));
+            Material vesselPoor = VesselMaterial("VesselOxygenPoor.mat", new Color(0.29f, 0.47f, 0.74f, 0.38f));
 
             GameObject model = new GameObject("Model");
             model.transform.SetParent(content, false);
@@ -309,9 +343,20 @@ namespace BodySystemsAR.EditorTools
             heart.transform.SetParent(model.transform, false);
             heart.transform.localPosition = new Vector3(0.012f, -0.004f, 0.018f);
 
-            PlaceMesh(heart.transform, "HeartAtria", atria);
-            PlaceMesh(heart.transform, "HeartVentricles", ventricles);
-            PlaceMesh(heart.transform, "HeartVessels", vessels);
+            PlaceMesh(heart.transform, "RightAtrium", atria);
+            PlaceMesh(heart.transform, "LeftAtrium", atria);
+            PlaceMesh(heart.transform, "RightVentricle", ventricles);
+            PlaceMesh(heart.transform, "LeftVentricle", ventricles);
+            PlaceMesh(heart.transform, "AscendingAorta", aorta);
+            PlaceMesh(heart.transform, "AorticArch", aorta);
+            PlaceMesh(heart.transform, "ThoracicAorta", aorta);
+            PlaceMesh(heart.transform, "PulmonaryTrunk", pulmonary);
+            PlaceMesh(heart.transform, "RightPulmonaryArtery", pulmonary);
+            PlaceMesh(heart.transform, "LeftPulmonaryArtery", pulmonary);
+            PlaceMesh(heart.transform, "SuperiorVenaCava", veins);
+            PlaceMesh(heart.transform, "InferiorVenaCava", veins);
+            PlaceMesh(heart.transform, "RightPulmonaryVeins", veins);
+            PlaceMesh(heart.transform, "LeftPulmonaryVeins", veins);
             PlaceMesh(model.transform, "LungRight", lungs);
             PlaceMesh(model.transform, "LungLeft", lungs);
 
@@ -320,10 +365,16 @@ namespace BodySystemsAR.EditorTools
             SerializedObject serialized = new SerializedObject(flow);
             SerializedProperty richProperty = serialized.FindProperty("oxygenRichMaterial");
             SerializedProperty poorProperty = serialized.FindProperty("oxygenPoorMaterial");
+            SerializedProperty vesselRichProperty = serialized.FindProperty("vesselRichMaterial");
+            SerializedProperty vesselPoorProperty = serialized.FindProperty("vesselPoorMaterial");
             if (richProperty != null)
                 richProperty.objectReferenceValue = rich;
             if (poorProperty != null)
                 poorProperty.objectReferenceValue = poor;
+            if (vesselRichProperty != null)
+                vesselRichProperty.objectReferenceValue = vesselRich;
+            if (vesselPoorProperty != null)
+                vesselPoorProperty.objectReferenceValue = vesselPoor;
             serialized.ApplyModifiedPropertiesWithoutUndo();
 
             Bounds bounds = new Bounds(model.transform.position, Vector3.zero);
@@ -392,19 +443,43 @@ namespace BodySystemsAR.EditorTools
             }
         }
 
-        static Material Tissue(string fileName, Color color)
+        static Material Tissue(string fileName, Color color, float gloss)
         {
             string assetPath = MaterialDir + fileName;
-            Material existing = AssetDatabase.LoadAssetAtPath<Material>(assetPath);
-            if (existing != null)
-                return existing;
-
-            Shader shader = Shader.Find("Standard");
-            Material material = new Material(shader);
+            Material material = AssetDatabase.LoadAssetAtPath<Material>(assetPath);
+            if (material == null)
+            {
+                material = new Material(Shader.Find("Standard"));
+                AssetDatabase.CreateAsset(material, assetPath);
+            }
             material.color = color;
-            material.SetFloat("_Glossiness", 0.32f);
+            material.SetFloat("_Glossiness", gloss);
             material.SetFloat("_Metallic", 0f);
-            AssetDatabase.CreateAsset(material, assetPath);
+            EditorUtility.SetDirty(material);
+            return material;
+        }
+
+        static Material VesselMaterial(string fileName, Color color)
+        {
+            string assetPath = MaterialDir + fileName;
+            Material material = AssetDatabase.LoadAssetAtPath<Material>(assetPath);
+            if (material == null)
+            {
+                material = new Material(Shader.Find("Standard"));
+                AssetDatabase.CreateAsset(material, assetPath);
+            }
+            material.color = color;
+            material.SetFloat("_Mode", 3f);
+            material.SetInt("_SrcBlend", (int)BlendMode.SrcAlpha);
+            material.SetInt("_DstBlend", (int)BlendMode.OneMinusSrcAlpha);
+            material.SetInt("_ZWrite", 0);
+            material.DisableKeyword("_ALPHATEST_ON");
+            material.EnableKeyword("_ALPHABLEND_ON");
+            material.DisableKeyword("_ALPHAPREMULTIPLY_ON");
+            material.renderQueue = 3000;
+            material.SetFloat("_Glossiness", 0.35f);
+            material.SetFloat("_Metallic", 0f);
+            EditorUtility.SetDirty(material);
             return material;
         }
 

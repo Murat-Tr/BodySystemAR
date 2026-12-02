@@ -7,7 +7,7 @@ Mavi renk yalnızca oksijence fakir kanın şematik gösterimidir; damar modelle
 ## Kalp
 
 - Dosya: `Assets/Models/Circulation/Source/heart.glb`
-- Sahnedeki türetilmiş örgüler: `HeartAtria.obj`, `HeartVentricles.obj`, `HeartVessels.obj`
+- Sahnedeki türetilmiş örgüler: sağ ve sol kulakçık, sağ ve sol karıncık, çıkan aort, aort yayı, göğüs aortu, akciğer atardamar gövdesi ve dalları, üst ve alt ana toplardamar, akciğer toplardamarları
 - İndirme: https://medmigrant.com/wp-content/plugins/mcq-anatomy-pack/glb/heart.glb
 - Lisans sayfası: https://medmigrant.com/sources-and-licenses/
 - Model sayfası: https://medmigrant.com/anatomia-3d/?model=heart
@@ -30,8 +30,9 @@ Mavi renk yalnızca oksijence fakir kanın şematik gösterimidir; damar modelle
 ## Bu projedeki uyarlama
 
 Kalp ve akciğer örgüleri meshopt sıkıştırmasından çözüldü, kalp yaklaşık 9 cm yüksekliğe ölçeklendi, akciğerler aynı ölçekle kendi merkezine alındı.
-Mobil hedef için yüzeyler ızgara kümeleme ile sadeleştirildi: kulakçıklar yaklaşık 14 bin, karıncıklar yaklaşık 15 bin, büyük damarlar yaklaşık 12 bin, sağ akciğer yaklaşık 21 bin, sol akciğer yaklaşık 18 bin üçgen.
-Bu sadeleştirme şekli korur; ilkel küp veya küre değildir.
+Koroner damarlar, kapakçık yaprakçıkları ve akciğer içi bronşlar 7. sınıf dolaşım modeline alınmadı; odacıklar ve ana damarlar ayrı yüzeyler olarak duruyor.
+Sadeleştirme quadric hata ölçüsüyle yapıldı. Akciğer lobları ayrıca dış kabuk olarak yeniden örüldü ve yumuşatıldı. Izgara kümeleme kullanılmıyor.
+Türetilmiş yüzeyler: her kulakçık 7 bin, her karıncık 8 bin, aort parçaları 2,8–3,2 bin, akciğer atardamarları 2,2–4,2 bin, ana toplardamarlar 1,6–2 bin, sağ akciğer 14 bin, sol akciğer 13 bin üçgen. Akciğerler voxel kabuk yerine doğrudan yüzey sadeleştirmesiyle üretildi.
 Türetilmiş OBJ dosyaları CC BY-SA 4.0 ile paylaşılır. Uygulama kodu bu lisansın kapsamında değildir.
 
 Atıf:
