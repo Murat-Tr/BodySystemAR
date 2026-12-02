@@ -103,11 +103,14 @@ namespace BodySystemsAR.EditorTools
                 bool refreshed = RefreshCirculationModel();
                 bool digested = RefreshDigestiveModel();
                 bool breathed = RefreshRespiratoryModel();
-                if (repaired || refreshed || digested || breathed)
+                bool exchanged = RefreshLungStructureModel();
+                if (repaired || refreshed || digested || breathed || exchanged)
                 {
                     EditorSceneManager.MarkSceneDirty(scene);
                     EditorSceneManager.SaveScene(scene);
-                    Debug.Log(breathed
+                    Debug.Log(exchanged
+                        ? "BodySystemsAR lung structure model added."
+                        : breathed
                         ? "BodySystemsAR respiration model added."
                         : digested
                         ? "BodySystemsAR digestion model added."
@@ -184,6 +187,8 @@ namespace BodySystemsAR.EditorTools
                 BuildDigestive(content.transform, log);
             if (def.Name == "body_121_respiratory")
                 BuildRespiratory(content.transform, log);
+            if (def.Name == "bodyr2_122_lungstructure")
+                BuildLungStructure(content.transform, log);
 
             return go;
         }
@@ -200,12 +205,14 @@ namespace BodySystemsAR.EditorTools
                         continue;
                     SerializedObject serialized = new SerializedObject(target);
                     SerializedProperty trackable = serialized.FindProperty("mTrackableName");
+                    SerializedProperty dataSet = serialized.FindProperty("mDataSetPath");
                     SerializedProperty width = serialized.FindProperty("mWidth");
                     SerializedProperty height = serialized.FindProperty("mHeight");
                     bool nameDiffers = trackable != null && trackable.stringValue != Targets[i].Name;
+                    bool pathDiffers = dataSet != null && dataSet.stringValue != "Vuforia/BodySystemsAR.dat";
                     bool widthDiffers = width != null && Mathf.Abs(width.floatValue - Targets[i].Width) > 0.0001f;
                     bool heightDiffers = height != null && Mathf.Abs(height.floatValue - Targets[i].Height) > 0.0001f;
-                    if (nameDiffers || widthDiffers || heightDiffers)
+                    if (nameDiffers || pathDiffers || widthDiffers || heightDiffers)
                     {
                         ConfigureTarget(target, Targets[i], new StringBuilder());
                         serialized.Update();
@@ -223,7 +230,7 @@ namespace BodySystemsAR.EditorTools
         {
             SerializedObject serialized = new SerializedObject(behaviour);
             SetString(serialized, "mTrackableName", def.Name);
-            SetString(serialized, "mDataSetPath", "BodySystemsAR");
+            SetString(serialized, "mDataSetPath", "Vuforia/BodySystemsAR.dat");
             SetFloat(serialized, "mWidth", def.Width);
             SetFloat(serialized, "mHeight", def.Height);
             if (def.Height > 0f)
@@ -868,6 +875,227 @@ namespace BodySystemsAR.EditorTools
             material.SetFloat("_Metallic", 0f);
             material.SetFloat("_SpecularHighlights", highlights ? 1f : 0f);
             material.SetFloat("_GlossyReflections", highlights ? 1f : 0f);
+            EditorUtility.SetDirty(material);
+            return material;
+        }
+
+        const string LungStructureDir = "Assets/Models/LungStructure/";
+        const string LungStructureMaterialDir = "Assets/Materials/LungStructure/";
+
+        public static bool RefreshLungStructureModel()
+        {
+            GameObject content = GameObject.Find("bodyr2_122_lungstructure/ARContent");
+            if (content == null)
+                return false;
+            bool assetsReady = AssetDatabase.LoadAssetAtPath<GameObject>(LungStructureDir + "Alveolus.obj") != null
+                && AssetDatabase.LoadAssetAtPath<GameObject>(RespiratoryDir + "LungRight.obj") != null
+                && AssetDatabase.LoadAssetAtPath<TextAsset>(LungStructureDir + "exchange-layout.txt") != null;
+            Transform model = content.transform.Find("Model");
+            bool current = model != null && model.Find("Exchange/Capillary") != null && model.GetComponent<GasExchangeFlow>() != null;
+            if (!assetsReady || current)
+                return false;
+            if (model != null)
+                UnityEngine.Object.DestroyImmediate(model.gameObject);
+            BuildLungStructure(content.transform, new StringBuilder());
+            return true;
+        }
+
+        static void BuildLungStructure(Transform content, StringBuilder log)
+        {
+            if (!AssetDatabase.IsValidFolder("Assets/Materials/LungStructure"))
+            {
+                if (!AssetDatabase.IsValidFolder("Assets/Materials"))
+                    AssetDatabase.CreateFolder("Assets", "Materials");
+                AssetDatabase.CreateFolder("Assets/Materials", "LungStructure");
+            }
+
+            PrepareLungStructureModels();
+            Material trachea = LungTissue("Trachea.mat", new Color(0.95f, 0.74f, 0.6f), 0.26f);
+            Material bronchi = LungTissue("Bronchi.mat", new Color(0.9f, 0.55f, 0.52f), 0.24f);
+            Material lung = LungTissue("Lung.mat", new Color(0.96f, 0.58f, 0.64f), 0.08f);
+            Material bronchiole = LungTissue("Bronchiole.mat", new Color(0.78f, 0.42f, 0.4f), 0.2f);
+            Material alveolus = LungTissue("Alveolus.mat", new Color(0.99f, 0.78f, 0.74f), 0.12f);
+            Material capillary = LungTissue("Capillary.mat", new Color(0.78f, 0.15f, 0.18f, 0.4f), 0.15f);
+            SetTransparent(capillary);
+            Material oxygen = LungTissue("Oxygen.mat", new Color(0.35f, 0.9f, 1f), 0.35f);
+            Material carbonDioxide = LungTissue("CarbonDioxide.mat", new Color(0.96f, 0.62f, 0.16f), 0.3f);
+            Material redCell = LungTissue("RedCell.mat", new Color(0.78f, 0.08f, 0.1f), 0.28f);
+
+            var placements = new System.Collections.Generic.Dictionary<string, Vector3>();
+            TextAsset airway = AssetDatabase.LoadAssetAtPath<TextAsset>(RespiratoryDir + "airway-path.txt");
+            if (airway != null)
+                ReadPlacements(airway.text, placements);
+            TextAsset layout = AssetDatabase.LoadAssetAtPath<TextAsset>(LungStructureDir + "exchange-layout.txt");
+
+            GameObject model = new GameObject("Model");
+            model.transform.SetParent(content, false);
+            GameObject overview = new GameObject("Overview");
+            overview.transform.SetParent(model.transform, false);
+            overview.transform.localScale = Vector3.one * 1.28f;
+            PlaceLungMesh(overview.transform, RespiratoryDir, "Trachea", trachea, placements);
+            Transform tracheaMesh = overview.transform.Find("Trachea");
+            if (tracheaMesh != null)
+            {
+                tracheaMesh.localScale = new Vector3(1.7f, 1.6f, 1.7f);
+                tracheaMesh.localPosition += new Vector3(0f, -0.012f, 0.014f);
+            }
+            PlaceLungMesh(overview.transform, RespiratoryDir, "BronchiRight", bronchi, placements);
+            PlaceLungMesh(overview.transform, RespiratoryDir, "BronchiLeft", bronchi, placements);
+            Transform bronchiRight = overview.transform.Find("BronchiRight");
+            Transform bronchiLeft = overview.transform.Find("BronchiLeft");
+            if (bronchiRight != null)
+            {
+                bronchiRight.localScale = Vector3.one * 1.35f;
+                bronchiRight.localPosition += new Vector3(0f, 0.004f, 0.012f);
+            }
+            if (bronchiLeft != null)
+            {
+                bronchiLeft.localScale = Vector3.one * 1.35f;
+                bronchiLeft.localPosition += new Vector3(0f, 0.004f, 0.012f);
+            }
+            PlaceLungMesh(overview.transform, RespiratoryDir, "LungRight", lung, placements);
+            PlaceLungMesh(overview.transform, RespiratoryDir, "LungLeft", lung, placements);
+
+            GameObject exchange = new GameObject("Exchange");
+            exchange.transform.SetParent(model.transform, false);
+            exchange.transform.localPosition = new Vector3(-0.014f, -0.006f, 0.016f);
+            exchange.transform.localRotation = Quaternion.Euler(22f, 8f, -42f);
+            exchange.transform.localScale = Vector3.one * 0.26f;
+            PlaceLungMesh(exchange.transform, LungStructureDir, "Bronchiole", bronchiole, null);
+            PlaceLungMesh(exchange.transform, LungStructureDir, "Capillary", capillary, null);
+            PlaceAlveoli(exchange.transform, layout, alveolus);
+
+            LiftAbovePage(model.transform, 0.02f);
+            GasExchangeFlow flow = model.AddComponent<GasExchangeFlow>();
+            SerializedObject serialized = new SerializedObject(flow);
+            SetObject(serialized, "layoutAsset", layout);
+            SetObject(serialized, "redCellMesh", LoadFirstMesh(LungStructureDir + "RedCell.obj"));
+            SetObject(serialized, "oxygenMaterial", oxygen);
+            SetObject(serialized, "carbonDioxideMaterial", carbonDioxide);
+            SetObject(serialized, "redCellMaterial", redCell);
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            log.AppendLine("lung structure parts " + model.transform.childCount + " lift " + model.transform.localPosition.y.ToString("F3"));
+        }
+
+        static void PlaceAlveoli(Transform parent, TextAsset layout, Material material)
+        {
+            if (layout == null)
+                return;
+            GameObject asset = AssetDatabase.LoadAssetAtPath<GameObject>(LungStructureDir + "Alveolus.obj");
+            if (asset == null)
+                return;
+            string[] lines = layout.text.Split('\n');
+            int index = 0;
+            for (int i = 0; i < lines.Length; i++)
+            {
+                string[] part = lines[i].Trim().Split(' ');
+                if (part.Length < 5 || part[0] != "alveolus")
+                    continue;
+                float x = float.Parse(part[1], System.Globalization.CultureInfo.InvariantCulture);
+                float y = float.Parse(part[2], System.Globalization.CultureInfo.InvariantCulture);
+                float z = float.Parse(part[3], System.Globalization.CultureInfo.InvariantCulture);
+                float radius = float.Parse(part[4], System.Globalization.CultureInfo.InvariantCulture);
+                GameObject instance = UnityEngine.Object.Instantiate(asset, parent);
+                instance.name = "Alveolus" + index;
+                instance.transform.localPosition = new Vector3(x, y, z);
+                instance.transform.localScale = Vector3.one * radius;
+                foreach (Renderer renderer in instance.GetComponentsInChildren<Renderer>())
+                {
+                    renderer.sharedMaterial = material;
+                    renderer.shadowCastingMode = ShadowCastingMode.Off;
+                    renderer.receiveShadows = false;
+                }
+                index++;
+            }
+        }
+
+        static void PlaceLungMesh(Transform parent, string folder, string assetName, Material material, System.Collections.Generic.Dictionary<string, Vector3> placements)
+        {
+            GameObject asset = AssetDatabase.LoadAssetAtPath<GameObject>(folder + assetName + ".obj");
+            if (asset == null)
+            {
+                Debug.LogError("Missing lung-structure mesh " + assetName);
+                return;
+            }
+            GameObject instance = UnityEngine.Object.Instantiate(asset, parent);
+            instance.name = assetName;
+            Vector3 place;
+            if (placements != null && placements.TryGetValue(assetName, out place))
+                instance.transform.localPosition = place;
+            foreach (Renderer renderer in instance.GetComponentsInChildren<Renderer>())
+            {
+                renderer.sharedMaterial = material;
+                renderer.shadowCastingMode = ShadowCastingMode.Off;
+                renderer.receiveShadows = false;
+            }
+        }
+
+        static Mesh LoadFirstMesh(string assetPath)
+        {
+            UnityEngine.Object[] assets = AssetDatabase.LoadAllAssetsAtPath(assetPath);
+            for (int i = 0; i < assets.Length; i++)
+            {
+                Mesh mesh = assets[i] as Mesh;
+                if (mesh != null)
+                    return mesh;
+            }
+            return null;
+        }
+
+        static void SetObject(SerializedObject serialized, string propertyName, UnityEngine.Object value)
+        {
+            SerializedProperty property = serialized.FindProperty(propertyName);
+            if (property != null)
+                property.objectReferenceValue = value;
+        }
+
+        static void PrepareLungStructureModels()
+        {
+            string[] names = { "Alveolus", "Bronchiole", "Capillary", "RedCell" };
+            for (int i = 0; i < names.Length; i++)
+            {
+                string path = LungStructureDir + names[i] + ".obj";
+                ModelImporter importer = AssetImporter.GetAtPath(path) as ModelImporter;
+                if (importer == null)
+                    continue;
+                importer.materialImportMode = ModelImporterMaterialImportMode.None;
+                importer.importNormals = ModelImporterNormals.Import;
+                importer.importTangents = ModelImporterTangents.None;
+                importer.importCameras = false;
+                importer.importLights = false;
+                importer.meshCompression = ModelImporterMeshCompression.Off;
+                importer.indexFormat = ModelImporterIndexFormat.UInt16;
+                importer.SaveAndReimport();
+            }
+        }
+
+        static void SetTransparent(Material material)
+        {
+            material.SetFloat("_Mode", 3f);
+            material.SetInt("_SrcBlend", (int)BlendMode.SrcAlpha);
+            material.SetInt("_DstBlend", (int)BlendMode.OneMinusSrcAlpha);
+            material.SetInt("_ZWrite", 0);
+            material.DisableKeyword("_ALPHATEST_ON");
+            material.EnableKeyword("_ALPHABLEND_ON");
+            material.DisableKeyword("_ALPHAPREMULTIPLY_ON");
+            material.renderQueue = 3000;
+            EditorUtility.SetDirty(material);
+        }
+
+        static Material LungTissue(string fileName, Color color, float gloss)
+        {
+            string assetPath = LungStructureMaterialDir + fileName;
+            Material material = AssetDatabase.LoadAssetAtPath<Material>(assetPath);
+            if (material == null)
+            {
+                material = new Material(Shader.Find("Standard"));
+                AssetDatabase.CreateAsset(material, assetPath);
+            }
+            material.color = color;
+            material.SetFloat("_Glossiness", gloss);
+            material.SetFloat("_Metallic", 0f);
+            material.SetFloat("_SpecularHighlights", 0f);
+            material.SetFloat("_GlossyReflections", 0f);
             EditorUtility.SetDirty(material);
             return material;
         }

@@ -41,6 +41,7 @@ namespace BodySystemsAR
         void OnTargetStatusChanged(ObserverBehaviour behaviour, TargetStatus status)
         {
             bool visible = status.Status == Status.TRACKED || status.Status == Status.EXTENDED_TRACKED;
+            Debug.Log("BodySystemsAR track " + behaviour.TargetName + " " + status.Status + " " + status.StatusInfo + " content=" + visible);
             if (content != null && content.gameObject.activeSelf != visible)
                 content.gameObject.SetActive(visible);
         }

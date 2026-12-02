@@ -77,3 +77,14 @@ Atıf:
 Atıf:
 
 “Respiratory organs adapted from the MedMigrant respiratory model resp.glb (CC BY-SA 4.0), based on Z-Anatomy by Gauthier Kervyn (CC BY-SA 4.0) and BodyParts3D by The Database Center for Life Science / Kousaku Okubo (CC BY-SA 2.1 Japan).”
+
+## Akciğer yapısı ve gaz değişimi
+
+- Hedef: `bodyr2_122_lungstructure` (genişlik 0.165 m). Veritabanı dosyaları değiştirilmedi.
+- Akciğerler, soluk borusu ve bronşlar: 121. sayfayla aynı türetilmiş yüzeyler, `Assets/Models/Respiratory/` altındaki `LungRight.obj`, `LungLeft.obj`, `Trachea.obj`, `BronchiRight.obj`, `BronchiLeft.obj`. Kaynak `Assets/Models/Circulation/Source/resp.glb`, CC BY-SA 4.0.
+- Bronşçuklar, alveol kesesi, kılcal damar halkası ve alyuvar diskleri: bu sayfa için çizilmiş şematik öğretim yüzeyleri, `Assets/Models/LungStructure/`. Histolojik ölçekte değildir; gaz değişimini seçilebilir kılmak için büyütülmüştür. Üçüncü taraf örgü kopyası değildir.
+- 95, 105 ve 121. sayfa sahnelerine ve örgü dosyalarına dokunulmadı.
+
+Atıf:
+
+“Lung surfaces, trachea and bronchi adapted from the MedMigrant respiratory model resp.glb (CC BY-SA 4.0), based on Z-Anatomy by Gauthier Kervyn (CC BY-SA 4.0) and BodyParts3D by The Database Center for Life Science / Kousaku Okubo (CC BY-SA 2.1 Japan). The magnified bronchiole, alveoli, capillary and red cells are original schematic teaching meshes.”

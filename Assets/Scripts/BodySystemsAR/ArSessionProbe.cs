@@ -26,14 +26,20 @@ namespace BodySystemsAR
             startedAt = Time.realtimeSinceStartup;
             pending.AppendLine("utc=" + System.DateTime.UtcNow.ToString("o", CultureInfo.InvariantCulture));
             pending.AppendLine("page105=" + PageImage + " width_m=" + PageWidthMeters.ToString("0.0000", CultureInfo.InvariantCulture));
-            pending.AppendLine("database=BodySystemsAR");
+            pending.AppendLine("database=Vuforia/BodySystemsAR.dat");
             ObserverBehaviour[] observers = GetComponentsInChildren<ObserverBehaviour>(true);
             foreach (ObserverBehaviour observer in observers)
                 observer.OnTargetStatusChanged += OnTargetStatusChanged;
         }
 
+        void OnDestroy()
+        {
+            Flush();
+        }
+
         void OnTargetStatusChanged(ObserverBehaviour behaviour, TargetStatus status)
         {
+            Debug.Log("BodySystemsAR probe " + behaviour.TargetName + " " + status.Status + " " + status.StatusInfo);
             float elapsed = Time.realtimeSinceStartup - startedAt;
             pending.AppendLine(
                 "t=" + elapsed.ToString("0.000", CultureInfo.InvariantCulture)
@@ -56,11 +62,6 @@ namespace BodySystemsAR
         {
             if (paused)
                 Flush();
-        }
-
-        void OnDestroy()
-        {
-            Flush();
         }
 
         void Flush()
