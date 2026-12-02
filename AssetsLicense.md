@@ -57,3 +57,23 @@ Atıf:
 Atıf:
 
 “Digestive organs adapted from the MedMigrant digestive model gi.glb (CC BY-SA 4.0), based on Z-Anatomy by Gauthier Kervyn (CC BY-SA 4.0) and BodyParts3D by The Database Center for Life Science / Kousaku Okubo (CC BY-SA 2.1 Japan).”
+
+## Solunum sistemi
+
+- Dosya: `Assets/Models/Circulation/Source/resp.glb` (121. sayfa bu dosyadan türetilmiş ayrı yüzeyler kullanır; dolaşım sahnesindeki akciğer örgülerine dokunulmaz)
+- Türetilmiş örgüler: `Assets/Models/Respiratory/` altında burun, yutak, gırtlak, dil kemiği, soluk borusu, sağ ve sol bronşlar, sağ ve sol akciğer, diyafram
+- İndirme: https://medmigrant.com/wp-content/plugins/mcq-anatomy-pack/glb/resp.glb
+- Lisans sayfası: https://medmigrant.com/sources-and-licenses/
+- Ayrıntılı değişiklik listesi: https://medmigrant.com/wp-content/plugins/mcq-platform/assets/anatomy/LICENSE-model.txt
+- Yazar / uyarlayan: MedMigrant (Prospect-Med, Rafał Sójka), 2026
+- Lisans: CC BY-SA 4.0 — https://creativecommons.org/licenses/by-sa/4.0/
+- Akciğer lobları, akciğer zarı kaynağı, gırtlak kıkırdakları ve dil kemiği: Z-Anatomy (Gauthier Kervyn, CC BY-SA 4.0), BodyParts3D dayanaklı
+- Yutak ve diyafram: aynı paketteki sindirim modelinden alınan Z-Anatomy örgüleri
+- Burun kemikleri ve kıkırdakları: kafatası modelindeki Z-Anatomy / MedMigrant burun kıkırdakları
+- Soluk borusu ve bronşlar: MedMigrant’ın Z-Anatomy bronş eğrileri boyunca kurduğu düzgün tüpler
+- Bu 7. sınıf modeline kalp, akciğer damarları, plevra, kaburga kasları, tiroit, timus ve lenf düğümleri alınmadı
+- Sadeleştirme quadric hata ölçüsüyle yapıldı. Akciğer yüzeyleri ayrıca yumuşatıldı. Izgara kümeleme kullanılmadı
+
+Atıf:
+
+“Respiratory organs adapted from the MedMigrant respiratory model resp.glb (CC BY-SA 4.0), based on Z-Anatomy by Gauthier Kervyn (CC BY-SA 4.0) and BodyParts3D by The Database Center for Life Science / Kousaku Okubo (CC BY-SA 2.1 Japan).”

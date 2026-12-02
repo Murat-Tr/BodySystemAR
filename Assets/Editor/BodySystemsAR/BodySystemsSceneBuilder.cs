@@ -102,11 +102,14 @@ namespace BodySystemsAR.EditorTools
                 bool repaired = RepairTargets();
                 bool refreshed = RefreshCirculationModel();
                 bool digested = RefreshDigestiveModel();
-                if (repaired || refreshed || digested)
+                bool breathed = RefreshRespiratoryModel();
+                if (repaired || refreshed || digested || breathed)
                 {
                     EditorSceneManager.MarkSceneDirty(scene);
                     EditorSceneManager.SaveScene(scene);
-                    Debug.Log(digested
+                    Debug.Log(breathed
+                        ? "BodySystemsAR respiration model added."
+                        : digested
                         ? "BodySystemsAR digestion model added."
                         : refreshed
                         ? "BodySystemsAR circulation model refreshed."
@@ -179,6 +182,8 @@ namespace BodySystemsAR.EditorTools
                 BuildCirculation(content.transform, log);
             if (def.Name == "body_095_digestiveorgans")
                 BuildDigestive(content.transform, log);
+            if (def.Name == "body_121_respiratory")
+                BuildRespiratory(content.transform, log);
 
             return go;
         }
@@ -611,11 +616,40 @@ namespace BodySystemsAR.EditorTools
             }
 
             if (minY < float.PositiveInfinity)
+                LiftBy(model, 0.01f - minY);
+        }
+
+        static void LiftAbovePage(Transform model, float clearance)
+        {
+            float minY = float.PositiveInfinity;
+            foreach (Renderer renderer in model.GetComponentsInChildren<Renderer>())
             {
-                Vector3 position = model.localPosition;
-                position.y += 0.01f - minY;
-                model.localPosition = position;
+                Bounds bounds = renderer.bounds;
+                Vector3 extent = bounds.extents;
+                for (int x = -1; x <= 1; x += 2)
+                {
+                    for (int y = -1; y <= 1; y += 2)
+                    {
+                        for (int z = -1; z <= 1; z += 2)
+                        {
+                            Vector3 corner = bounds.center + Vector3.Scale(extent, new Vector3(x, y, z));
+                            float localY = model.parent.InverseTransformPoint(corner).y;
+                            if (localY < minY)
+                                minY = localY;
+                        }
+                    }
+                }
             }
+
+            if (minY < float.PositiveInfinity)
+                LiftBy(model, clearance - minY);
+        }
+
+        static void LiftBy(Transform model, float amount)
+        {
+            Vector3 position = model.localPosition;
+            position.y += amount;
+            model.localPosition = position;
         }
 
         static void LiftOffPage(Transform model)
@@ -684,6 +718,156 @@ namespace BodySystemsAR.EditorTools
             material.renderQueue = 3000;
             material.SetFloat("_Glossiness", 0.35f);
             material.SetFloat("_Metallic", 0f);
+            EditorUtility.SetDirty(material);
+            return material;
+        }
+
+        const string RespiratoryDir = "Assets/Models/Respiratory/";
+        const string RespiratoryMaterialDir = "Assets/Materials/Respiratory/";
+
+        static readonly string[] RespiratoryMeshes =
+        {
+            "Nose", "Pharynx", "Larynx", "Hyoid", "Trachea", "BronchiRight", "BronchiLeft",
+            "LungRight", "LungLeft", "Diaphragm"
+        };
+
+        public static bool RefreshRespiratoryModel()
+        {
+            GameObject content = GameObject.Find("body_121_respiratory/ARContent");
+            if (content == null)
+                return false;
+            bool assetsReady = AssetDatabase.LoadAssetAtPath<GameObject>(RespiratoryDir + "LungRight.obj") != null
+                && AssetDatabase.LoadAssetAtPath<TextAsset>(RespiratoryDir + "airway-path.txt") != null;
+            Transform model = content.transform.Find("Model");
+            bool current = model != null && model.Find("Diaphragm") != null && model.GetComponent<RespirationFlow>() != null;
+            if (!assetsReady || current)
+                return false;
+            if (model != null)
+                UnityEngine.Object.DestroyImmediate(model.gameObject);
+            BuildRespiratory(content.transform, new StringBuilder());
+            return true;
+        }
+
+        static void BuildRespiratory(Transform content, StringBuilder log)
+        {
+            if (!AssetDatabase.IsValidFolder("Assets/Materials/Respiratory"))
+            {
+                if (!AssetDatabase.IsValidFolder("Assets/Materials"))
+                    AssetDatabase.CreateFolder("Assets", "Materials");
+                AssetDatabase.CreateFolder("Assets/Materials", "Respiratory");
+            }
+
+            PrepareRespiratoryModels();
+            Material nose = RespiratoryTissue("Nose.mat", new Color(0.96f, 0.68f, 0.62f), 0.22f, true);
+            Material pharynx = RespiratoryTissue("Pharynx.mat", new Color(0.9f, 0.42f, 0.48f), 0.24f, true);
+            Material larynx = RespiratoryTissue("Larynx.mat", new Color(0.97f, 0.84f, 0.64f), 0.28f, true);
+            Material hyoid = RespiratoryTissue("Hyoid.mat", new Color(0.93f, 0.9f, 0.82f), 0.22f, true);
+            Material trachea = RespiratoryTissue("Trachea.mat", new Color(0.95f, 0.74f, 0.6f), 0.26f, true);
+            Material bronchi = RespiratoryTissue("Bronchi.mat", new Color(0.9f, 0.55f, 0.52f), 0.24f, true);
+            Material lung = RespiratoryTissue("Lung.mat", new Color(0.96f, 0.56f, 0.62f), 0.08f, false);
+            Material diaphragm = RespiratoryTissue("Diaphragm.mat", new Color(0.84f, 0.26f, 0.3f), 0.16f, false);
+            Material air = RespiratoryTissue("Air.mat", new Color(0.5f, 0.88f, 1f), 0.42f, true);
+
+            var placements = new System.Collections.Generic.Dictionary<string, Vector3>();
+            TextAsset path = AssetDatabase.LoadAssetAtPath<TextAsset>(RespiratoryDir + "airway-path.txt");
+            if (path != null)
+                ReadPlacements(path.text, placements);
+
+            GameObject model = new GameObject("Model");
+            model.transform.SetParent(content, false);
+            PlaceRespiratory(model.transform, "Nose", nose, placements);
+            PlaceRespiratory(model.transform, "Pharynx", pharynx, placements);
+            PlaceRespiratory(model.transform, "Larynx", larynx, placements);
+            PlaceRespiratory(model.transform, "Hyoid", hyoid, placements);
+            PlaceRespiratory(model.transform, "Trachea", trachea, placements);
+            PlaceRespiratory(model.transform, "BronchiRight", bronchi, placements);
+            PlaceRespiratory(model.transform, "BronchiLeft", bronchi, placements);
+            Transform bronchiRight = model.transform.Find("BronchiRight");
+            Transform bronchiLeft = model.transform.Find("BronchiLeft");
+            if (bronchiRight != null)
+            {
+                bronchiRight.localScale = Vector3.one * 1.35f;
+                bronchiRight.localPosition += new Vector3(0f, 0.004f, 0.012f);
+            }
+            if (bronchiLeft != null)
+            {
+                bronchiLeft.localScale = Vector3.one * 1.35f;
+                bronchiLeft.localPosition += new Vector3(0f, 0.004f, 0.012f);
+            }
+            PlaceRespiratory(model.transform, "LungRight", lung, placements);
+            PlaceRespiratory(model.transform, "LungLeft", lung, placements);
+            PlaceRespiratory(model.transform, "Diaphragm", diaphragm, placements);
+            Transform noseTransform = model.transform.Find("Nose");
+            if (noseTransform != null)
+                noseTransform.localScale = Vector3.one * 1.55f;
+            LiftAbovePage(model.transform, 0.024f);
+
+            RespirationFlow flow = model.AddComponent<RespirationFlow>();
+            SerializedObject serialized = new SerializedObject(flow);
+            SerializedProperty pathProperty = serialized.FindProperty("pathAsset");
+            SerializedProperty airProperty = serialized.FindProperty("airMaterial");
+            if (pathProperty != null)
+                pathProperty.objectReferenceValue = path;
+            if (airProperty != null)
+                airProperty.objectReferenceValue = air;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            log.AppendLine("respiration parts " + model.transform.childCount + " lift " + model.transform.localPosition.y.ToString("F3"));
+        }
+
+        static void PlaceRespiratory(Transform parent, string assetName, Material material, System.Collections.Generic.Dictionary<string, Vector3> placements)
+        {
+            GameObject asset = AssetDatabase.LoadAssetAtPath<GameObject>(RespiratoryDir + assetName + ".obj");
+            if (asset == null)
+            {
+                Debug.LogError("Missing respiratory mesh " + assetName);
+                return;
+            }
+            GameObject instance = UnityEngine.Object.Instantiate(asset, parent);
+            instance.name = assetName;
+            Vector3 place;
+            if (placements.TryGetValue(assetName, out place))
+                instance.transform.localPosition = place;
+            foreach (Renderer renderer in instance.GetComponentsInChildren<Renderer>())
+            {
+                renderer.sharedMaterial = material;
+                renderer.shadowCastingMode = ShadowCastingMode.Off;
+                renderer.receiveShadows = false;
+            }
+        }
+
+        static void PrepareRespiratoryModels()
+        {
+            for (int i = 0; i < RespiratoryMeshes.Length; i++)
+            {
+                string path = RespiratoryDir + RespiratoryMeshes[i] + ".obj";
+                ModelImporter importer = AssetImporter.GetAtPath(path) as ModelImporter;
+                if (importer == null)
+                    continue;
+                importer.materialImportMode = ModelImporterMaterialImportMode.None;
+                importer.importNormals = ModelImporterNormals.Import;
+                importer.importTangents = ModelImporterTangents.None;
+                importer.importCameras = false;
+                importer.importLights = false;
+                importer.meshCompression = ModelImporterMeshCompression.Off;
+                importer.indexFormat = ModelImporterIndexFormat.UInt16;
+                importer.SaveAndReimport();
+            }
+        }
+
+        static Material RespiratoryTissue(string fileName, Color color, float gloss, bool highlights)
+        {
+            string assetPath = RespiratoryMaterialDir + fileName;
+            Material material = AssetDatabase.LoadAssetAtPath<Material>(assetPath);
+            if (material == null)
+            {
+                material = new Material(Shader.Find("Standard"));
+                AssetDatabase.CreateAsset(material, assetPath);
+            }
+            material.color = color;
+            material.SetFloat("_Glossiness", gloss);
+            material.SetFloat("_Metallic", 0f);
+            material.SetFloat("_SpecularHighlights", highlights ? 1f : 0f);
+            material.SetFloat("_GlossyReflections", highlights ? 1f : 0f);
             EditorUtility.SetDirty(material);
             return material;
         }
