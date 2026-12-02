@@ -101,11 +101,14 @@ namespace BodySystemsAR.EditorTools
             {
                 bool repaired = RepairTargets();
                 bool refreshed = RefreshCirculationModel();
-                if (repaired || refreshed)
+                bool digested = RefreshDigestiveModel();
+                if (repaired || refreshed || digested)
                 {
                     EditorSceneManager.MarkSceneDirty(scene);
                     EditorSceneManager.SaveScene(scene);
-                    Debug.Log(refreshed
+                    Debug.Log(digested
+                        ? "BodySystemsAR digestion model added."
+                        : refreshed
                         ? "BodySystemsAR circulation model refreshed."
                         : "BodySystemsAR target metadata repaired.");
                 }
@@ -174,6 +177,8 @@ namespace BodySystemsAR.EditorTools
 
             if (def.Name == "body_105_circulation")
                 BuildCirculation(content.transform, log);
+            if (def.Name == "body_095_digestiveorgans")
+                BuildDigestive(content.transform, log);
 
             return go;
         }
@@ -274,6 +279,176 @@ namespace BodySystemsAR.EditorTools
                 UnityEngine.Object.DestroyImmediate(model.gameObject);
             BuildCirculation(content.transform, new StringBuilder());
             return true;
+        }
+
+        const string DigestiveDir = "Assets/Models/Digestive/";
+        const string DigestiveMaterialDir = "Assets/Materials/Digestive/";
+
+        static readonly string[] DigestiveMeshes =
+        {
+            "MouthJaws", "MouthSoft", "MouthTeeth", "Pharynx", "Esophagus", "Stomach", "Liver", "Gallbladder", "Pancreas",
+            "Duodenum", "Jejunum", "Ileum",
+            "Caecum", "Appendix", "AscendingColon", "TransverseColon",
+            "DescendingColon", "SigmoidColon", "Rectum"
+        };
+
+        public static bool RefreshDigestiveModel()
+        {
+            GameObject content = GameObject.Find("body_095_digestiveorgans/ARContent");
+            if (content == null)
+                return false;
+            bool assetsReady = AssetDatabase.LoadAssetAtPath<GameObject>(DigestiveDir + "Stomach.obj") != null
+                && AssetDatabase.LoadAssetAtPath<TextAsset>(DigestiveDir + "tract-path.txt") != null;
+            Transform model = content.transform.Find("Model");
+            bool current = model != null && model.Find("Stomach") != null && model.GetComponent<DigestionFlow>() != null;
+            if (!assetsReady || current)
+                return false;
+            if (model != null)
+                UnityEngine.Object.DestroyImmediate(model.gameObject);
+            BuildDigestive(content.transform, new StringBuilder());
+            return true;
+        }
+
+        static void BuildDigestive(Transform content, StringBuilder log)
+        {
+            if (!AssetDatabase.IsValidFolder("Assets/Materials/Digestive"))
+            {
+                if (!AssetDatabase.IsValidFolder("Assets/Materials"))
+                    AssetDatabase.CreateFolder("Assets", "Materials");
+                AssetDatabase.CreateFolder("Assets/Materials", "Digestive");
+            }
+
+            PrepareDigestiveModels();
+            Material jaws = DigestiveTissue("MouthJaws.mat", new Color(0.83f, 0.76f, 0.66f), 0.28f);
+            Material soft = DigestiveTissue("MouthSoft.mat", new Color(0.76f, 0.45f, 0.46f), 0.34f);
+            Material teeth = DigestiveTissue("MouthTeeth.mat", new Color(0.93f, 0.9f, 0.84f), 0.42f);
+            Material pharynx = DigestiveTissue("Pharynx.mat", new Color(0.7f, 0.4f, 0.44f), 0.32f);
+            Material esophagus = DigestiveTissue("Esophagus.mat", new Color(0.78f, 0.5f, 0.44f), 0.34f);
+            Material stomach = DigestiveTissue("Stomach.mat", new Color(0.8f, 0.45f, 0.4f), 0.32f);
+            Material liver = DigestiveTissue("Liver.mat", new Color(0.64f, 0.28f, 0.26f), 0.18f);
+            Material gallbladder = DigestiveTissue("Gallbladder.mat", new Color(0.42f, 0.58f, 0.34f), 0.4f);
+            Material pancreas = DigestiveTissue("Pancreas.mat", new Color(0.86f, 0.72f, 0.5f), 0.3f);
+            Material small = DigestiveTissue("SmallIntestine.mat", new Color(0.8f, 0.56f, 0.48f), 0.34f);
+            Material large = DigestiveTissue("LargeIntestine.mat", new Color(0.66f, 0.46f, 0.4f), 0.3f);
+            Material food = DigestiveTissue("Food.mat", new Color(0.78f, 0.48f, 0.16f), 0.5f);
+            Material nutrient = DigestiveTissue("Nutrient.mat", new Color(0.95f, 0.74f, 0.22f), 0.62f);
+
+            var placements = new System.Collections.Generic.Dictionary<string, Vector3>();
+            TextAsset path = AssetDatabase.LoadAssetAtPath<TextAsset>(DigestiveDir + "tract-path.txt");
+            if (path != null)
+                ReadPlacements(path.text, placements);
+
+            GameObject model = new GameObject("Model");
+            model.transform.SetParent(content, false);
+            PlaceDigestive(model.transform, "MouthJaws", jaws, placements);
+            PlaceDigestive(model.transform, "MouthSoft", soft, placements);
+            PlaceDigestive(model.transform, "MouthTeeth", teeth, placements);
+            PlaceDigestive(model.transform, "Pharynx", pharynx, placements);
+            PlaceDigestive(model.transform, "Esophagus", esophagus, placements);
+            PlaceDigestive(model.transform, "Stomach", stomach, placements);
+            PlaceDigestive(model.transform, "Liver", liver, placements);
+            PlaceDigestive(model.transform, "Gallbladder", gallbladder, placements);
+            PlaceDigestive(model.transform, "Pancreas", pancreas, placements);
+            PlaceDigestive(model.transform, "Duodenum", small, placements);
+            PlaceDigestive(model.transform, "Jejunum", small, placements);
+            PlaceDigestive(model.transform, "Ileum", small, placements);
+            PlaceDigestive(model.transform, "Caecum", large, placements);
+            PlaceDigestive(model.transform, "Appendix", large, placements);
+            PlaceDigestive(model.transform, "AscendingColon", large, placements);
+            PlaceDigestive(model.transform, "TransverseColon", large, placements);
+            PlaceDigestive(model.transform, "DescendingColon", large, placements);
+            PlaceDigestive(model.transform, "SigmoidColon", large, placements);
+            PlaceDigestive(model.transform, "Rectum", large, placements);
+            Transform pancreasTransform = model.transform.Find("Pancreas");
+            if (pancreasTransform != null)
+                pancreasTransform.localPosition += new Vector3(0.004f, -0.009f, 0.011f);
+
+            LiftOffPage(model.transform);
+            LiftAbovePage(model.transform);
+            DigestionFlow flow = model.AddComponent<DigestionFlow>();
+            SerializedObject serialized = new SerializedObject(flow);
+            SerializedProperty pathProperty = serialized.FindProperty("pathAsset");
+            SerializedProperty foodProperty = serialized.FindProperty("foodMaterial");
+            SerializedProperty nutrientProperty = serialized.FindProperty("nutrientMaterial");
+            if (pathProperty != null)
+                pathProperty.objectReferenceValue = path;
+            if (foodProperty != null)
+                foodProperty.objectReferenceValue = food;
+            if (nutrientProperty != null)
+                nutrientProperty.objectReferenceValue = nutrient;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            log.AppendLine("digestion placed " + placements.Count + " parts");
+        }
+
+        static void ReadPlacements(string text, System.Collections.Generic.Dictionary<string, Vector3> placements)
+        {
+            string[] lines = text.Split('\n');
+            for (int i = 0; i < lines.Length; i++)
+            {
+                string[] part = lines[i].Trim().Split(' ');
+                if (part.Length < 5 || part[0] != "place")
+                    continue;
+                float x = float.Parse(part[2], System.Globalization.CultureInfo.InvariantCulture);
+                float y = float.Parse(part[3], System.Globalization.CultureInfo.InvariantCulture);
+                float z = float.Parse(part[4], System.Globalization.CultureInfo.InvariantCulture);
+                placements[part[1]] = new Vector3(x, y, z);
+            }
+        }
+
+        static void PlaceDigestive(Transform parent, string assetName, Material material, System.Collections.Generic.Dictionary<string, Vector3> placements)
+        {
+            GameObject asset = AssetDatabase.LoadAssetAtPath<GameObject>(DigestiveDir + assetName + ".obj");
+            if (asset == null)
+            {
+                Debug.LogError("Missing digestive mesh " + assetName);
+                return;
+            }
+            GameObject instance = UnityEngine.Object.Instantiate(asset, parent);
+            instance.name = assetName;
+            Vector3 place;
+            if (placements.TryGetValue(assetName, out place))
+                instance.transform.localPosition = place;
+            foreach (Renderer renderer in instance.GetComponentsInChildren<Renderer>())
+            {
+                renderer.sharedMaterial = material;
+                renderer.shadowCastingMode = ShadowCastingMode.Off;
+                renderer.receiveShadows = false;
+            }
+        }
+
+        static void PrepareDigestiveModels()
+        {
+            for (int i = 0; i < DigestiveMeshes.Length; i++)
+            {
+                string path = DigestiveDir + DigestiveMeshes[i] + ".obj";
+                ModelImporter importer = AssetImporter.GetAtPath(path) as ModelImporter;
+                if (importer == null)
+                    continue;
+                importer.materialImportMode = ModelImporterMaterialImportMode.None;
+                importer.importNormals = ModelImporterNormals.Import;
+                importer.importTangents = ModelImporterTangents.None;
+                importer.importCameras = false;
+                importer.importLights = false;
+                importer.meshCompression = ModelImporterMeshCompression.Off;
+                importer.indexFormat = ModelImporterIndexFormat.UInt16;
+                importer.SaveAndReimport();
+            }
+        }
+
+        static Material DigestiveTissue(string fileName, Color color, float gloss)
+        {
+            string assetPath = DigestiveMaterialDir + fileName;
+            Material material = AssetDatabase.LoadAssetAtPath<Material>(assetPath);
+            if (material == null)
+            {
+                material = new Material(Shader.Find("Standard"));
+                AssetDatabase.CreateAsset(material, assetPath);
+            }
+            material.color = color;
+            material.SetFloat("_Glossiness", gloss);
+            material.SetFloat("_Metallic", 0f);
+            EditorUtility.SetDirty(material);
+            return material;
         }
 
         static void PrepareModels()
@@ -410,6 +585,36 @@ namespace BodySystemsAR.EditorTools
                 renderer.sharedMaterial = material;
                 renderer.shadowCastingMode = ShadowCastingMode.Off;
                 renderer.receiveShadows = false;
+            }
+        }
+
+        static void LiftAbovePage(Transform model)
+        {
+            float minY = float.PositiveInfinity;
+            foreach (Renderer renderer in model.GetComponentsInChildren<Renderer>())
+            {
+                Bounds bounds = renderer.bounds;
+                Vector3 extent = bounds.extents;
+                for (int x = -1; x <= 1; x += 2)
+                {
+                    for (int y = -1; y <= 1; y += 2)
+                    {
+                        for (int z = -1; z <= 1; z += 2)
+                        {
+                            Vector3 corner = bounds.center + Vector3.Scale(extent, new Vector3(x, y, z));
+                            float localY = model.parent.InverseTransformPoint(corner).y;
+                            if (localY < minY)
+                                minY = localY;
+                        }
+                    }
+                }
+            }
+
+            if (minY < float.PositiveInfinity)
+            {
+                Vector3 position = model.localPosition;
+                position.y += 0.01f - minY;
+                model.localPosition = position;
             }
         }
 

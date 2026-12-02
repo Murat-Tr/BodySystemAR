@@ -38,3 +38,22 @@ Türetilmiş OBJ dosyaları CC BY-SA 4.0 ile paylaşılır. Uygulama kodu bu lis
 Atıf:
 
 “Heart and lungs adapted from MedMigrant anatomy models (CC BY-SA 4.0), based on Z-Anatomy by Gauthier Kervyn (CC BY-SA 4.0) and BodyParts3D by The Database Center for Life Science / Kousaku Okubo (CC BY-SA 2.1 Japan).”
+
+## Sindirim sistemi
+
+- Dosya: `Assets/Models/Digestive/Source/gi.glb`
+- İndirme: https://medmigrant.com/wp-content/plugins/mcq-anatomy-pack/glb/gi.glb
+- Lisans sayfası: https://medmigrant.com/sources-and-licenses/
+- Ayrıntılı değişiklik listesi: https://medmigrant.com/wp-content/plugins/mcq-platform/assets/anatomy/LICENSE-model.txt
+- Yazar / uyarlayan: MedMigrant (Prospect-Med, Rafał Sójka), 2026
+- Lisans: CC BY-SA 4.0 — https://creativecommons.org/licenses/by-sa/4.0/
+- Mide, onikiparmak bağırsağı, karaciğer, safra kesesi ve pankreas: BodyParts3D, The Database Center for Life Science, Kousaku Okubo. Lisans: CC BY-SA 2.1 Japan
+- Ağız, dil, diş etleri, yutak ve çeneler: Z-Anatomy atlası (Gauthier Kervyn, CC BY-SA 4.0), BodyParts3D dayanaklı
+- Yemek borusu, ince bağırsak (jejunum ve ileum), kalın bağırsak ve rektum: MedMigrant’ın BodyParts3D ve Z-Anatomy merkez çizgileri boyunca kurduğu yüzeyler
+- Bu sahnede kullanılan parçalar: ağız (çene, yumuşak doku, dişler), yutak, yemek borusu, mide, karaciğer, safra kesesi, pankreas, onikiparmak bağırsağı, jejunum, ileum, çekum, apendiks, çıkan, yatay, inen ve sigmoid kolon, rektum
+- Dalak, zarlar, diyafram, pelvik taban ve kemik iskelet bu 7. sınıf modeline alınmadı
+- Sadeleştirme quadric hata ölçüsüyle yapıldı; ızgara kümeleme kullanılmadı. Karaciğer, mide ve pankreasın açık çatlakları kapatılıp düzgün bir organ kabuğuna dönüştürüldü. Yüzey normal’leri OBJ içine yazıldı
+
+Atıf:
+
+“Digestive organs adapted from the MedMigrant digestive model gi.glb (CC BY-SA 4.0), based on Z-Anatomy by Gauthier Kervyn (CC BY-SA 4.0) and BodyParts3D by The Database Center for Life Science / Kousaku Okubo (CC BY-SA 2.1 Japan).”
