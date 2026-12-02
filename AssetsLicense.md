@@ -129,3 +129,16 @@ Atıf:
 Atıf:
 
 “The blood-sample tube, plasma, red cells, white cell, nucleus, platelets, vessel sections and microorganism on page 107 are original enlarged schematic teaching meshes, not scanned tissue and not to histological scale.”
+
+## Boşaltıma yardımcı organlar
+
+- Hedef: `bodyr2_133_auxiliaryorgans` (genişlik 0.163 m). Veritabanı dosyaları değiştirilmedi.
+- Deri katmanları, kıvrımlı ter bezi, ter kanalı, gözenekler, kıl kökü, kılcal damar ve ter damlaları bu sayfa için çizilmiş şematik öğretim yüzeyleridir (`Assets/Models/Auxiliary/`). Histolojik ölçekte değildir.
+- Akciğerler, soluk borusu ve bronşlar: 121. sayfayla aynı türetilmiş yüzeyler, `Assets/Models/Respiratory/`. Kaynak MedMigrant `resp.glb`, CC BY-SA 4.0; Z-Anatomy ve BodyParts3D dayanaklıdır. Bu sayfadaki alveol kümesi 122. sayfadaki şematik `Alveolus.obj` örgüsünün küçültülmüş kopyasıdır. Kaynak örgü dosyaları değiştirilmedi.
+- Kalın bağırsak, körbağırsak ve rektum: 95. sayfayla aynı türetilmiş yüzeyler, `Assets/Models/Digestive/` altında `Caecum.obj`, `AscendingColon.obj`, `TransverseColon.obj`, `DescendingColon.obj`, `SigmoidColon.obj`, `Rectum.obj`. Kaynak MedMigrant sindirim modeli, CC BY-SA 4.0. Kaynak örgü dosyaları değiştirilmedi.
+- Bağırsaktaki kahverengi parçalar sindirilmemiş besin artıklarıdır. Terdeki su ve tuz ile soluk verirken çıkan karbondioksit ve su buharı metabolik boşaltımdır. Bu iki süreç aynı şey olarak gösterilmez.
+- 95, 104, 105, 107, 121, 122 ve 132. sayfa sahnelerine ve örgü dosyalarına dokunulmadı.
+
+Atıf:
+
+“Skin layers, the coiled sweat gland, pores, hair follicle and capillaries on page 133 are original schematic teaching meshes. Lungs, trachea and bronchi are reused from the MedMigrant respiratory model resp.glb (CC BY-SA 4.0). The large intestine and rectum are reused from the MedMigrant digestive model (CC BY-SA 4.0). Both are based on Z-Anatomy by Gauthier Kervyn (CC BY-SA 4.0) and BodyParts3D by The Database Center for Life Science / Kousaku Okubo (CC BY-SA 2.1 Japan). The lumps in the intestine are undigested food, not metabolic waste.”

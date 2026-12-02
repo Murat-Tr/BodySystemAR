@@ -107,11 +107,14 @@ namespace BodySystemsAR.EditorTools
                 bool filtered = RefreshUrinaryModel();
                 bool vessels = RefreshVesselModel();
                 bool blood = RefreshBloodModel();
-                if (repaired || refreshed || digested || breathed || exchanged || filtered || vessels || blood)
+                bool auxiliary = RefreshAuxiliaryModel();
+                if (repaired || refreshed || digested || breathed || exchanged || filtered || vessels || blood || auxiliary)
                 {
                     EditorSceneManager.MarkSceneDirty(scene);
                     EditorSceneManager.SaveScene(scene);
-                    Debug.Log(blood
+                    Debug.Log(auxiliary
+                        ? "BodySystemsAR auxiliary organs added."
+                        : blood
                         ? "BodySystemsAR blood components added."
                         : vessels
                         ? "BodySystemsAR vessel model added."
@@ -190,6 +193,8 @@ namespace BodySystemsAR.EditorTools
                 contentProperty.objectReferenceValue = content.transform;
             trackerObject.ApplyModifiedPropertiesWithoutUndo();
 
+            if (def.Name == "bodyr2_133_auxiliaryorgans")
+                BuildAuxiliary(content.transform, log);
             if (def.Name == "bodyr2_107_bloodcomponents")
                 BuildBlood(content.transform, log);
             if (def.Name == "body_104_bloodvessels")
@@ -1792,6 +1797,230 @@ namespace BodySystemsAR.EditorTools
                 material.SetFloat("_Mode", 0f);
                 material.SetInt("_SrcBlend", (int)BlendMode.One);
                 material.SetInt("_DstBlend", (int)BlendMode.Zero);
+                material.SetInt("_ZWrite", 1);
+                material.DisableKeyword("_ALPHABLEND_ON");
+                material.renderQueue = -1;
+            }
+            EditorUtility.SetDirty(material);
+            return material;
+        }
+
+        const string AuxiliaryDir = "Assets/Models/Auxiliary/";
+        const string AuxiliaryMaterialDir = "Assets/Materials/Auxiliary/";
+        static readonly Vector3 LungAnchor = new Vector3(0.001f, -0.064f, -0.008f);
+        static readonly Vector3 ColonAnchor = new Vector3(0f, -0.080f, 0f);
+
+        public static bool RefreshAuxiliaryModel()
+        {
+            GameObject content = GameObject.Find("bodyr2_133_auxiliaryorgans/ARContent");
+            if (content == null)
+                return false;
+            bool assetsReady = AssetDatabase.LoadAssetAtPath<GameObject>(AuxiliaryDir + "SweatGland.obj") != null
+                && AssetDatabase.LoadAssetAtPath<GameObject>(AuxiliaryDir + "Dermis.obj") != null
+                && AssetDatabase.LoadAssetAtPath<TextAsset>(AuxiliaryDir + "auxiliary-paths.txt") != null
+                && AssetDatabase.LoadAssetAtPath<GameObject>(RespiratoryDir + "LungRight.obj") != null
+                && AssetDatabase.LoadAssetAtPath<GameObject>(DigestiveDir + "Rectum.obj") != null;
+            Transform model = content.transform.Find("Model");
+            bool current = model != null
+                && model.Find("Skin/SweatGland") != null
+                && model.Find("Skin/Dermis") != null
+                && model.Find("Lungs/LungRight") != null
+                && model.Find("Lungs/Trachea") != null
+                && model.Find("Colon/Rectum") != null
+                && model.Find("Colon/TransverseColon") != null
+                && model.GetComponent<AuxiliaryFlow>() != null;
+            if (!assetsReady || current)
+                return false;
+            if (model != null)
+                UnityEngine.Object.DestroyImmediate(model.gameObject);
+            BuildAuxiliary(content.transform, new StringBuilder());
+            return true;
+        }
+
+        static void BuildAuxiliary(Transform content, StringBuilder log)
+        {
+            if (!AssetDatabase.IsValidFolder("Assets/Materials/Auxiliary"))
+            {
+                if (!AssetDatabase.IsValidFolder("Assets/Materials"))
+                    AssetDatabase.CreateFolder("Assets", "Materials");
+                AssetDatabase.CreateFolder("Assets/Materials", "Auxiliary");
+            }
+
+            PrepareAuxiliaryModels();
+            Material fat = AuxMat("Fat.mat", new Color(0.97f, 0.78f, 0.28f, 1f), 0.16f, false);
+            Material dermis = AuxMat("Dermis.mat", new Color(0.93f, 0.5f, 0.48f, 1f), 0.14f, false);
+            Material epidermis = AuxMat("Epidermis.mat", new Color(0.78f, 0.55f, 0.36f, 1f), 0.18f, false);
+            Material gland = AuxMat("Gland.mat", new Color(0.96f, 0.86f, 0.42f, 1f), 0.2f, false);
+            Material hair = AuxMat("Hair.mat", new Color(0.28f, 0.16f, 0.1f, 1f), 0.22f, false);
+            Material follicle = AuxMat("Follicle.mat", new Color(0.84f, 0.62f, 0.46f, 1f), 0.14f, false);
+            Material capillary = AuxMat("Capillary.mat", new Color(0.78f, 0.16f, 0.18f, 1f), 0.18f, false);
+            Material pore = AuxMat("Pore.mat", new Color(0.45f, 0.28f, 0.2f, 1f), 0.1f, false);
+            Material sweat = AuxMat("Sweat.mat", new Color(0.55f, 0.84f, 0.98f, 0.82f), 0.45f, true);
+            Material salt = AuxMat("Salt.mat", new Color(0.98f, 0.98f, 0.96f, 1f), 0.35f, false);
+            Material lung = AuxMat("Lung.mat", new Color(0.96f, 0.55f, 0.62f, 1f), 0.1f, false);
+            Material airway = AuxMat("Airway.mat", new Color(0.96f, 0.76f, 0.6f, 1f), 0.22f, false);
+            Material alveolus = AuxMat("Alveolus.mat", new Color(0.98f, 0.72f, 0.74f, 1f), 0.16f, false);
+            Material gas = AuxMat("Gas.mat", new Color(0.45f, 0.62f, 0.78f, 0.85f), 0.2f, true);
+            Material vapor = AuxMat("Vapor.mat", new Color(0.88f, 0.95f, 0.99f, 0.75f), 0.2f, true);
+            Material bowel = AuxMat("Bowel.mat", new Color(0.8f, 0.52f, 0.4f, 1f), 0.16f, false);
+            Material food = AuxMat("Food.mat", new Color(0.62f, 0.4f, 0.2f, 1f), 0.2f, false);
+            Material wave = AuxMat("Wave.mat", new Color(0.95f, 0.72f, 0.58f, 0.45f), 0.1f, true);
+
+            GameObject model = new GameObject("Model");
+            model.transform.SetParent(content, false);
+
+            GameObject skin = new GameObject("Skin");
+            skin.transform.SetParent(model.transform, false);
+            skin.transform.localPosition = new Vector3(-0.055f, 0f, 0f);
+            skin.transform.localScale = Vector3.one * 0.82f;
+            PlaceAux(AuxiliaryDir, skin.transform, "Fat", "Fat", fat, Vector3.zero, Vector3.one);
+            PlaceAux(AuxiliaryDir, skin.transform, "Dermis", "Dermis", dermis, Vector3.zero, Vector3.one);
+            PlaceAux(AuxiliaryDir, skin.transform, "Epidermis", "Epidermis", epidermis, Vector3.zero, Vector3.one);
+            PlaceAux(AuxiliaryDir, skin.transform, "SweatGland", "SweatGland", gland, Vector3.zero, Vector3.one);
+            PlaceAux(AuxiliaryDir, skin.transform, "Pore", "Pore", pore, Vector3.zero, Vector3.one);
+            PlaceAux(AuxiliaryDir, skin.transform, "PoreB", "PoreB", pore, Vector3.zero, Vector3.one);
+            PlaceAux(AuxiliaryDir, skin.transform, "Hair", "Hair", hair, Vector3.zero, Vector3.one);
+            PlaceAux(AuxiliaryDir, skin.transform, "Follicle", "Follicle", follicle, Vector3.zero, Vector3.one);
+            PlaceAux(AuxiliaryDir, skin.transform, "Capillary", "Capillary", capillary, Vector3.zero, Vector3.one);
+            PlaceAux(AuxiliaryDir, skin.transform, "Drop", "DropTemplate", sweat, Vector3.zero, Vector3.one * 0.009f);
+            PlaceAux(AuxiliaryDir, skin.transform, "Drop", "SaltTemplate", salt, Vector3.zero, Vector3.one * 0.0035f);
+
+            var lungPlaces = new System.Collections.Generic.Dictionary<string, Vector3>();
+            TextAsset airwayFile = AssetDatabase.LoadAssetAtPath<TextAsset>(RespiratoryDir + "airway-path.txt");
+            if (airwayFile != null)
+                ReadPlacements(airwayFile.text, lungPlaces);
+            GameObject lungs = new GameObject("Lungs");
+            lungs.transform.SetParent(model.transform, false);
+            lungs.transform.localScale = Vector3.one * 0.46f;
+            PlaceAnchored(RespiratoryDir, lungs.transform, "Trachea", airway, lungPlaces, LungAnchor);
+            PlaceAnchored(RespiratoryDir, lungs.transform, "BronchiRight", airway, lungPlaces, LungAnchor);
+            PlaceAnchored(RespiratoryDir, lungs.transform, "BronchiLeft", airway, lungPlaces, LungAnchor);
+            Transform bronchiRight = lungs.transform.Find("BronchiRight");
+            Transform bronchiLeft = lungs.transform.Find("BronchiLeft");
+            if (bronchiRight != null)
+                bronchiRight.localPosition += new Vector3(0f, 0.002f, 0.016f);
+            if (bronchiLeft != null)
+                bronchiLeft.localPosition += new Vector3(0f, 0.002f, 0.016f);
+            PlaceAnchored(RespiratoryDir, lungs.transform, "LungRight", lung, lungPlaces, LungAnchor);
+            PlaceAnchored(RespiratoryDir, lungs.transform, "LungLeft", lung, lungPlaces, LungAnchor);
+            PlaceAux(LungStructureDir, lungs.transform, "Alveolus", "AlveolusA", alveolus, new Vector3(-0.046f, 0.04f, 0.024f), Vector3.one * 0.011f);
+            PlaceAux(LungStructureDir, lungs.transform, "Alveolus", "AlveolusB", alveolus, new Vector3(-0.036f, 0.03f, 0.026f), Vector3.one * 0.009f);
+            PlaceAux(LungStructureDir, lungs.transform, "Alveolus", "AlveolusC", alveolus, new Vector3(-0.042f, 0.05f, 0.02f), Vector3.one * 0.008f);
+            PlaceAux(AuxiliaryDir, lungs.transform, "Drop", "GasTemplate", gas, Vector3.zero, Vector3.one * 0.008f);
+            PlaceAux(AuxiliaryDir, lungs.transform, "Drop", "VaporTemplate", vapor, Vector3.zero, Vector3.one * 0.007f);
+
+            var colonPlaces = new System.Collections.Generic.Dictionary<string, Vector3>();
+            TextAsset tract = AssetDatabase.LoadAssetAtPath<TextAsset>(DigestiveDir + "tract-path.txt");
+            if (tract != null)
+                ReadPlacements(tract.text, colonPlaces);
+            GameObject bowelObject = new GameObject("Colon");
+            bowelObject.transform.SetParent(model.transform, false);
+            bowelObject.transform.localPosition = new Vector3(0.058f, 0f, 0f);
+            bowelObject.transform.localScale = Vector3.one * 0.95f;
+            string[] colonNames = { "Caecum", "AscendingColon", "TransverseColon", "DescendingColon", "SigmoidColon", "Rectum" };
+            for (int i = 0; i < colonNames.Length; i++)
+                PlaceAnchored(DigestiveDir, bowelObject.transform, colonNames[i], bowel, colonPlaces, ColonAnchor);
+            PlaceAux(AuxiliaryDir, bowelObject.transform, "Food", "FoodTemplate", food, Vector3.zero, Vector3.one * 0.012f);
+            GameObject waveObject = PlaceAux(AuxiliaryDir, bowelObject.transform, "Wave", "Wave", wave, Vector3.zero, Vector3.one);
+            if (waveObject != null)
+                waveObject.SetActive(false);
+
+            HideTemplate(skin.transform, "DropTemplate");
+            HideTemplate(skin.transform, "SaltTemplate");
+            HideTemplate(lungs.transform, "GasTemplate");
+            HideTemplate(lungs.transform, "VaporTemplate");
+            HideTemplate(bowelObject.transform, "FoodTemplate");
+
+            AuxiliaryFlow flow = model.AddComponent<AuxiliaryFlow>();
+            SerializedObject serialized = new SerializedObject(flow);
+            SerializedProperty layout = serialized.FindProperty("layoutAsset");
+            if (layout != null)
+                layout.objectReferenceValue = AssetDatabase.LoadAssetAtPath<TextAsset>(AuxiliaryDir + "auxiliary-paths.txt");
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            LiftAbovePage(model.transform, 0.012f);
+            log.AppendLine("auxiliary lift " + model.transform.localPosition.y.ToString("0.000", System.Globalization.CultureInfo.InvariantCulture));
+        }
+
+        static void PlaceAnchored(string directory, Transform parent, string assetName, Material material, System.Collections.Generic.Dictionary<string, Vector3> placements, Vector3 anchor)
+        {
+            Vector3 place;
+            if (!placements.TryGetValue(assetName, out place))
+                place = Vector3.zero;
+            PlaceAux(directory, parent, assetName, assetName, material, place - anchor, Vector3.one);
+        }
+
+        static GameObject PlaceAux(string directory, Transform parent, string assetName, string objectName, Material material, Vector3 position, Vector3 scale)
+        {
+            GameObject asset = AssetDatabase.LoadAssetAtPath<GameObject>(directory + assetName + ".obj");
+            if (asset == null)
+            {
+                Debug.LogError("Missing auxiliary mesh " + directory + assetName);
+                return null;
+            }
+            GameObject instance = UnityEngine.Object.Instantiate(asset, parent);
+            instance.name = objectName;
+            instance.transform.localPosition = position;
+            instance.transform.localScale = scale;
+            foreach (Renderer renderer in instance.GetComponentsInChildren<Renderer>())
+            {
+                renderer.sharedMaterial = material;
+                renderer.shadowCastingMode = ShadowCastingMode.Off;
+                renderer.receiveShadows = false;
+            }
+            return instance;
+        }
+
+        static void HideTemplate(Transform parent, string name)
+        {
+            Transform template = parent.Find(name);
+            if (template != null)
+                template.gameObject.SetActive(false);
+        }
+
+        static void PrepareAuxiliaryModels()
+        {
+            string[] names =
+            {
+                "Fat", "Dermis", "Epidermis", "SweatGland", "Pore", "PoreB",
+                "Hair", "Follicle", "Capillary", "Drop", "Food", "Wave"
+            };
+            for (int i = 0; i < names.Length; i++)
+            {
+                ModelImporter importer = AssetImporter.GetAtPath(AuxiliaryDir + names[i] + ".obj") as ModelImporter;
+                if (importer == null)
+                    continue;
+                importer.materialImportMode = ModelImporterMaterialImportMode.None;
+                importer.importNormals = ModelImporterNormals.Calculate;
+                importer.normalCalculationMode = ModelImporterNormalCalculationMode.AreaAndAngleWeighted;
+                importer.normalSmoothingAngle = 70f;
+                importer.importTangents = ModelImporterTangents.None;
+                importer.importCameras = false;
+                importer.importLights = false;
+                importer.meshCompression = ModelImporterMeshCompression.Off;
+                importer.indexFormat = ModelImporterIndexFormat.UInt16;
+                importer.SaveAndReimport();
+            }
+        }
+
+        static Material AuxMat(string fileName, Color color, float gloss, bool transparent)
+        {
+            string assetPath = AuxiliaryMaterialDir + fileName;
+            Material material = AssetDatabase.LoadAssetAtPath<Material>(assetPath);
+            if (material == null)
+            {
+                material = new Material(Shader.Find("Standard"));
+                AssetDatabase.CreateAsset(material, assetPath);
+            }
+            material.color = color;
+            material.SetFloat("_Glossiness", gloss);
+            material.SetFloat("_Metallic", 0f);
+            material.SetFloat("_SpecularHighlights", 0f);
+            material.SetFloat("_GlossyReflections", 0f);
+            if (transparent)
+                SetTransparent(material);
+            else
+            {
+                material.SetFloat("_Mode", 0f);
                 material.SetInt("_ZWrite", 1);
                 material.DisableKeyword("_ALPHABLEND_ON");
                 material.renderQueue = -1;
