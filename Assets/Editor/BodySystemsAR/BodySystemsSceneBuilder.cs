@@ -105,11 +105,14 @@ namespace BodySystemsAR.EditorTools
                 bool breathed = RefreshRespiratoryModel();
                 bool exchanged = RefreshLungStructureModel();
                 bool filtered = RefreshUrinaryModel();
-                if (repaired || refreshed || digested || breathed || exchanged || filtered)
+                bool vessels = RefreshVesselModel();
+                if (repaired || refreshed || digested || breathed || exchanged || filtered || vessels)
                 {
                     EditorSceneManager.MarkSceneDirty(scene);
                     EditorSceneManager.SaveScene(scene);
-                    Debug.Log(filtered
+                    Debug.Log(vessels
+                        ? "BodySystemsAR vessel model added."
+                        : filtered
                         ? "BodySystemsAR urinary model added."
                         : exchanged
                         ? "BodySystemsAR lung structure model added."
@@ -184,6 +187,8 @@ namespace BodySystemsAR.EditorTools
                 contentProperty.objectReferenceValue = content.transform;
             trackerObject.ApplyModifiedPropertiesWithoutUndo();
 
+            if (def.Name == "body_104_bloodvessels")
+                BuildVessels(content.transform, log);
             if (def.Name == "body_105_circulation")
                 BuildCirculation(content.transform, log);
             if (def.Name == "body_095_digestiveorgans")
@@ -1324,6 +1329,226 @@ namespace BodySystemsAR.EditorTools
             material.SetFloat("_Metallic", 0f);
             material.SetFloat("_SpecularHighlights", 0f);
             material.SetFloat("_GlossyReflections", 0f);
+            EditorUtility.SetDirty(material);
+            return material;
+        }
+
+        const string VesselDir = "Assets/Models/Vessels/";
+        const string VesselMaterialDir = "Assets/Materials/Vessels/";
+
+        public static bool RefreshVesselModel()
+        {
+            GameObject content = GameObject.Find("body_104_bloodvessels/ARContent");
+            if (content == null)
+                return false;
+            bool assetsReady = AssetDatabase.LoadAssetAtPath<GameObject>(VesselDir + "Arteries.obj") != null
+                && AssetDatabase.LoadAssetAtPath<GameObject>(VesselDir + "Skin.obj") != null
+                && AssetDatabase.LoadAssetAtPath<GameObject>(VesselDir + "CapillaryBed.obj") != null
+                && AssetDatabase.LoadAssetAtPath<TextAsset>(VesselDir + "vessel-paths.txt") != null;
+            Transform model = content.transform.Find("Model");
+            bool current = model != null
+                && model.Find("Overview/Arteries") != null
+                && model.Find("Overview/Skin") != null
+                && model.Find("Overview/Heart/LeftVentricle") != null
+                && model.Find("Capillary/CapillaryBed") != null
+                && model.Find("VeinSection/VeinTube") != null
+                && model.Find("Compare/ArteryCut") != null
+                && model.GetComponent<VesselFlow>() != null;
+            if (!assetsReady || current)
+                return false;
+            if (model != null)
+                UnityEngine.Object.DestroyImmediate(model.gameObject);
+            BuildVessels(content.transform, new StringBuilder());
+            return true;
+        }
+
+        static void BuildVessels(Transform content, StringBuilder log)
+        {
+            if (!AssetDatabase.IsValidFolder("Assets/Materials/Vessels"))
+            {
+                if (!AssetDatabase.IsValidFolder("Assets/Materials"))
+                    AssetDatabase.CreateFolder("Assets", "Materials");
+                AssetDatabase.CreateFolder("Assets/Materials", "Vessels");
+            }
+
+            PrepareVesselModels();
+            Material skin = VesselTissue("Skin.mat", new Color(0.95f, 0.83f, 0.75f, 0.2f), 0.08f);
+            SetTransparent(skin);
+            skin.SetInt("_Cull", (int)CullMode.Off);
+            Material artery = VesselTissue("Artery.mat", new Color(0.74f, 0.12f, 0.14f), 0.18f);
+            Material pulmonaryArtery = VesselTissue("PulmonaryArtery.mat", new Color(0.28f, 0.4f, 0.78f), 0.18f);
+            Material vein = VesselTissue("Vein.mat", new Color(0.22f, 0.34f, 0.68f), 0.16f);
+            Material pulmonaryVein = VesselTissue("PulmonaryVein.mat", new Color(0.78f, 0.16f, 0.18f), 0.16f);
+            Material heart = VesselTissue("Heart.mat", new Color(0.8f, 0.22f, 0.24f), 0.16f);
+            Material arteryWall = VesselTissue("ArteryWall.mat", new Color(0.7f, 0.2f, 0.22f), 0.14f);
+            Material veinWall = VesselTissue("VeinWall.mat", new Color(0.58f, 0.66f, 0.8f), 0.12f);
+            Material capillary = VesselTissue("Capillary.mat", new Color(0.93f, 0.58f, 0.6f), 0.1f);
+            Material cusp = VesselTissue("Cusp.mat", new Color(0.96f, 0.93f, 0.86f), 0.1f);
+            Material tissue = VesselTissue("Tissue.mat", new Color(0.96f, 0.78f, 0.74f, 0.28f), 0.06f);
+            SetTransparent(tissue);
+            tissue.SetInt("_Cull", (int)CullMode.Off);
+            SetDoubleSided(arteryWall);
+            SetDoubleSided(veinWall);
+            SetDoubleSided(capillary);
+            SetDoubleSided(cusp);
+            Material oxygenated = VesselBlood("Oxygenated.mat", new Color(1f, 0.58f, 0.5f));
+            Material deoxygenated = VesselBlood("Deoxygenated.mat", new Color(0.62f, 0.78f, 1f));
+            Material leaving = VesselBlood("Leaving.mat", new Color(0.95f, 0.78f, 0.28f));
+            Material arriving = VesselBlood("Arriving.mat", new Color(0.62f, 0.45f, 0.82f));
+
+            TextAsset layout = AssetDatabase.LoadAssetAtPath<TextAsset>(VesselDir + "vessel-paths.txt");
+            GameObject model = new GameObject("Model");
+            model.transform.SetParent(content, false);
+            GameObject overview = new GameObject("Overview");
+            overview.transform.SetParent(model.transform, false);
+            overview.transform.localScale = Vector3.one * 0.13f;
+
+            PlaceVesselMesh(overview.transform, "Skin", skin);
+            PlaceVesselMesh(overview.transform, "Arteries", artery);
+            PlaceVesselMesh(overview.transform, "PulmonaryArteries", pulmonaryArtery);
+            PlaceVesselMesh(overview.transform, "Veins", vein);
+            PlaceVesselMesh(overview.transform, "PulmonaryVeins", pulmonaryVein);
+            GameObject heartRoot = new GameObject("Heart");
+            heartRoot.transform.SetParent(overview.transform, false);
+            PlaceVesselMesh(heartRoot.transform, "RightAtrium", heart);
+            PlaceVesselMesh(heartRoot.transform, "RightVentricle", heart);
+            PlaceVesselMesh(heartRoot.transform, "LeftAtrium", heart);
+            PlaceVesselMesh(heartRoot.transform, "LeftVentricle", heart);
+
+            GameObject capillaryRoot = new GameObject("Capillary");
+            capillaryRoot.transform.SetParent(model.transform, false);
+            capillaryRoot.transform.localRotation = Quaternion.Euler(12f, -32f, 8f);
+            capillaryRoot.transform.localScale = Vector3.zero;
+            PlaceVesselMesh(capillaryRoot.transform, "CapillaryBed", capillary);
+            PlaceVesselMesh(capillaryRoot.transform, "Tissue", tissue);
+
+            GameObject veinRoot = new GameObject("VeinSection");
+            veinRoot.transform.SetParent(model.transform, false);
+            veinRoot.transform.localRotation = Quaternion.Euler(0f, 26f, 0f);
+            veinRoot.transform.localScale = Vector3.zero;
+            PlaceVesselMesh(veinRoot.transform, "VeinTube", veinWall);
+            PlaceCusp(veinRoot.transform, "HingeA0", new Vector3(0.41f, -0.28f, 0f), new Vector3(0f, 180f, 0f), cusp);
+            PlaceCusp(veinRoot.transform, "HingeB0", new Vector3(-0.41f, -0.28f, 0f), Vector3.zero, cusp);
+            PlaceCusp(veinRoot.transform, "HingeA1", new Vector3(0.41f, 0.42f, 0f), new Vector3(0f, 180f, 0f), cusp);
+            PlaceCusp(veinRoot.transform, "HingeB1", new Vector3(-0.41f, 0.42f, 0f), Vector3.zero, cusp);
+
+            GameObject compareRoot = new GameObject("Compare");
+            compareRoot.transform.SetParent(model.transform, false);
+            compareRoot.transform.localRotation = Quaternion.Euler(12f, 22f, 0f);
+            compareRoot.transform.localScale = Vector3.zero;
+            PlaceVesselMoved(compareRoot.transform, "ArteryCut", arteryWall, new Vector3(-1.05f, 0f, 0f));
+            PlaceVesselMoved(compareRoot.transform, "CapillaryTube", capillary, Vector3.zero);
+            PlaceVesselMoved(compareRoot.transform, "VeinCut", veinWall, new Vector3(1.05f, 0f, 0f));
+            PlaceCusp(compareRoot.transform, "HingeCA", new Vector3(1.46f, 0f, 0f), new Vector3(0f, 180f, 0f), cusp);
+            PlaceCusp(compareRoot.transform, "HingeCB", new Vector3(0.64f, 0f, 0f), Vector3.zero, cusp);
+
+            LiftAbovePage(model.transform, 0.012f);
+            VesselFlow flow = model.AddComponent<VesselFlow>();
+            SerializedObject serialized = new SerializedObject(flow);
+            SetObject(serialized, "layoutAsset", layout);
+            SetObject(serialized, "oxygenatedMaterial", oxygenated);
+            SetObject(serialized, "deoxygenatedMaterial", deoxygenated);
+            SetObject(serialized, "leavingMaterial", leaving);
+            SetObject(serialized, "arrivingMaterial", arriving);
+            GameObject cellAsset = AssetDatabase.LoadAssetAtPath<GameObject>(VesselDir + "RedCell.obj");
+            if (cellAsset != null)
+            {
+                MeshFilter cellFilter = cellAsset.GetComponentInChildren<MeshFilter>();
+                if (cellFilter != null)
+                    SetObject(serialized, "cellMesh", cellFilter.sharedMesh);
+            }
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            log.AppendLine("vessel lift " + model.transform.localPosition.y.ToString("F3"));
+        }
+
+        static void PlaceVesselMesh(Transform parent, string assetName, Material material)
+        {
+            PlaceVesselMoved(parent, assetName, material, Vector3.zero);
+        }
+
+        static void PlaceVesselMoved(Transform parent, string assetName, Material material, Vector3 localPosition)
+        {
+            GameObject asset = AssetDatabase.LoadAssetAtPath<GameObject>(VesselDir + assetName + ".obj");
+            if (asset == null)
+            {
+                Debug.LogError("Missing vessel mesh " + assetName);
+                return;
+            }
+            GameObject instance = UnityEngine.Object.Instantiate(asset, parent);
+            instance.name = assetName;
+            instance.transform.localPosition = localPosition;
+            foreach (Renderer renderer in instance.GetComponentsInChildren<Renderer>())
+            {
+                renderer.sharedMaterial = material;
+                renderer.shadowCastingMode = ShadowCastingMode.Off;
+                renderer.receiveShadows = false;
+            }
+        }
+
+        static void PlaceCusp(Transform parent, string name, Vector3 position, Vector3 euler, Material material)
+        {
+            GameObject hinge = new GameObject(name);
+            hinge.transform.SetParent(parent, false);
+            hinge.transform.localPosition = position;
+            hinge.transform.localRotation = Quaternion.Euler(euler);
+            PlaceVesselMesh(hinge.transform, "VeinCusp", material);
+        }
+
+        static void PrepareVesselModels()
+        {
+            string[] names = {
+                "Skin", "Arteries", "PulmonaryArteries", "Veins", "PulmonaryVeins",
+                "RightAtrium", "RightVentricle", "LeftAtrium", "LeftVentricle",
+                "CapillaryBed", "Tissue", "VeinTube", "VeinCusp",
+                "ArteryCut", "VeinCut", "CapillaryTube", "RedCell"
+            };
+            for (int i = 0; i < names.Length; i++)
+            {
+                ModelImporter importer = AssetImporter.GetAtPath(VesselDir + names[i] + ".obj") as ModelImporter;
+                if (importer == null)
+                    continue;
+                importer.materialImportMode = ModelImporterMaterialImportMode.None;
+                importer.importNormals = ModelImporterNormals.Calculate;
+                importer.normalCalculationMode = ModelImporterNormalCalculationMode.AreaAndAngleWeighted;
+                importer.normalSmoothingAngle = 70f;
+                importer.importTangents = ModelImporterTangents.None;
+                importer.importCameras = false;
+                importer.importLights = false;
+                importer.meshCompression = ModelImporterMeshCompression.Off;
+                importer.indexFormat = ModelImporterIndexFormat.UInt32;
+                importer.SaveAndReimport();
+            }
+        }
+
+        static void SetDoubleSided(Material material)
+        {
+            material.SetInt("_Cull", (int)CullMode.Off);
+            EditorUtility.SetDirty(material);
+        }
+
+        static Material VesselTissue(string fileName, Color color, float gloss)
+        {
+            string assetPath = VesselMaterialDir + fileName;
+            Material material = AssetDatabase.LoadAssetAtPath<Material>(assetPath);
+            if (material == null)
+            {
+                material = new Material(Shader.Find("Standard"));
+                AssetDatabase.CreateAsset(material, assetPath);
+            }
+            material.color = color;
+            material.SetFloat("_Glossiness", gloss);
+            material.SetFloat("_Metallic", 0f);
+            material.SetFloat("_SpecularHighlights", 0f);
+            material.SetFloat("_GlossyReflections", 0f);
+            EditorUtility.SetDirty(material);
+            return material;
+        }
+
+        static Material VesselBlood(string fileName, Color color)
+        {
+            Material material = VesselTissue(fileName, color, 0.24f);
+            material.EnableKeyword("_EMISSION");
+            material.SetColor("_EmissionColor", color * 0.55f);
             EditorUtility.SetDirty(material);
             return material;
         }

@@ -100,3 +100,20 @@ Atıf:
 Atıf:
 
 “Urinary organs adapted from the MedMigrant urinary model uro.glb (CC BY-SA 4.0). Kidney, bladder and vessel courses are based on BodyParts3D by The Database Center for Life Science / Kousaku Okubo (CC BY-SA 2.1 Japan); the skeleton frame is Z-Anatomy by Gauthier Kervyn (CC BY-SA 4.0). Ureters, the proximal urethra and the vessel surfaces were built by MedMigrant. The magnified nephron is an original schematic teaching mesh.”
+
+## Damar sistemi
+
+- Hedef: `body_104_bloodvessels` (genişlik 0.0467 m). Veritabanı dosyaları değiştirilmedi.
+- Yarı saydam gövde, atardamar ağı, toplardamar ağı ve kalp odacıkları: MedMigrant tam vücut katmanları `body-skin.glb`, `body-art.glb`, `body-ven.glb` ve kalp odacıkları `body-org-m.glb`. İndirme: https://medmigrant.com/wp-content/plugins/mcq-anatomy-pack-3/glb/
+- Lisans sayfası: https://medmigrant.com/sources-and-licenses/
+- Ayrıntı: https://medmigrant.com/wp-content/plugins/mcq-platform/assets/anatomy/LICENSE-model.txt
+- Lisans: CC BY-SA 4.0 — https://creativecommons.org/licenses/by-sa/4.0/
+- Deri ve damar eğrileri: Z-Anatomy (Gauthier Kervyn, CC BY-SA 4.0). Kemikler ve organ dayanağı: BodyParts3D (The Database Center for Life Science / Kousaku Okubo, CC BY-SA 2.1 Japan). MedMigrant damar eğrilerini tüplere çevirip iskelet boyunca yerleştirmiş, gövde katmanlarını birleştirmiştir.
+- Bu 7. sınıf modeline genital organ derisi, kıllar, tırnaklar, penis ve testis damarları, akciğer içi ince dallar ve böbrek içi ince damarlar alınmadı. Akciğer atardamarı gövdesi ve akciğer toplardamarları kalbin yanında durur.
+- Kırmızı ve mavi, damar türünü değil kanın oksijen durumunu gösterir. Sistemik atardamarlar ve akciğer toplardamarları kırmızı, sistemik toplardamarlar ve akciğer atardamarı mavidir. Atardamar kanı kalpten uzaklaşır, toplardamar kanı kalbe döner.
+- Büyütülmüş atardamar kesiti, kapakçıklı toplardamar ve kılcal damar yatağı bu sayfa için çizilmiş şematik öğretim yüzeyleridir (`ArteryCut.obj`, `VeinTube.obj`, `VeinCusp.obj`, `CapillaryBed.obj`). Histolojik ölçekte değildir. Kılcal damarda alyuvarların çoğu damarın içinde kalır; yalnızca küçük bir madde grubu dokuya geçer ve atıklar kana döner.
+- 95, 105, 121, 122 ve 132. sayfa sahnelerine ve örgü dosyalarına dokunulmadı.
+
+Atıf:
+
+“Whole-body arteries, veins, skin and heart chambers adapted from MedMigrant body-art.glb, body-ven.glb, body-skin.glb and body-org-m.glb (CC BY-SA 4.0). Vessel courses and skin are based on Z-Anatomy by Gauthier Kervyn (CC BY-SA 4.0) and BodyParts3D by The Database Center for Life Science / Kousaku Okubo (CC BY-SA 2.1 Japan). The magnified artery, vein with valves and capillary bed are original schematic teaching meshes.”
