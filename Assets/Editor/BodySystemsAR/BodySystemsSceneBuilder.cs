@@ -109,11 +109,14 @@ namespace BodySystemsAR.EditorTools
                 bool blood = RefreshBloodModel();
                 bool auxiliary = RefreshAuxiliaryModel();
                 bool liver = RefreshLiverModel();
-                if (repaired || refreshed || digested || breathed || exchanged || filtered || vessels || blood || auxiliary || liver)
+                bool nutrition = RefreshNutritionModel();
+                if (repaired || refreshed || digested || breathed || exchanged || filtered || vessels || blood || auxiliary || liver || nutrition)
                 {
                     EditorSceneManager.MarkSceneDirty(scene);
                     EditorSceneManager.SaveScene(scene);
-                    Debug.Log(liver
+                    Debug.Log(nutrition
+                        ? "BodySystemsAR healthy nutrition added."
+                        : liver
                         ? "BodySystemsAR liver and pancreas added."
                         : auxiliary
                         ? "BodySystemsAR auxiliary organs added."
@@ -196,6 +199,8 @@ namespace BodySystemsAR.EditorTools
                 contentProperty.objectReferenceValue = content.transform;
             trackerObject.ApplyModifiedPropertiesWithoutUndo();
 
+            if (def.Name == "body_099_healthynutrition")
+                BuildNutrition(content.transform, log);
             if (def.Name == "bodyr2_145_liverpancreas")
                 BuildLiver(content.transform, log);
             if (def.Name == "bodyr2_133_auxiliaryorgans")
@@ -2187,6 +2192,189 @@ namespace BodySystemsAR.EditorTools
         static Material LiverMat(string fileName, Color color, float gloss, bool transparent)
         {
             string assetPath = LiverMaterialDir + fileName;
+            Material material = AssetDatabase.LoadAssetAtPath<Material>(assetPath);
+            if (material == null)
+            {
+                material = new Material(Shader.Find("Standard"));
+                AssetDatabase.CreateAsset(material, assetPath);
+            }
+            material.color = color;
+            material.SetFloat("_Glossiness", gloss);
+            material.SetFloat("_Metallic", 0f);
+            material.SetFloat("_SpecularHighlights", 0f);
+            material.SetFloat("_GlossyReflections", 0f);
+            if (transparent)
+                SetTransparent(material);
+            else
+            {
+                material.SetFloat("_Mode", 0f);
+                material.SetInt("_ZWrite", 1);
+                material.DisableKeyword("_ALPHABLEND_ON");
+                material.renderQueue = -1;
+            }
+            EditorUtility.SetDirty(material);
+            return material;
+        }
+
+        const string NutritionDir = "Assets/Models/Nutrition/";
+        const string NutritionMaterialDir = "Assets/Materials/Nutrition/";
+
+        public static bool RefreshNutritionModel()
+        {
+            GameObject content = GameObject.Find("body_099_healthynutrition/ARContent");
+            if (content == null)
+                return false;
+            bool assetsReady = AssetDatabase.LoadAssetAtPath<GameObject>(NutritionDir + "Apple.obj") != null
+                && AssetDatabase.LoadAssetAtPath<GameObject>(NutritionDir + "Tube.obj") != null
+                && AssetDatabase.LoadAssetAtPath<TextAsset>(NutritionDir + "nutrition-paths.txt") != null
+                && AssetDatabase.LoadAssetAtPath<GameObject>(DigestiveDir + "Stomach.obj") != null
+                && AssetDatabase.LoadAssetAtPath<GameObject>(DigestiveDir + "Jejunum.obj") != null;
+            Transform model = content.transform.Find("Model");
+            bool current = model != null
+                && model.Find("Foods/Apple") != null
+                && model.Find("Foods/Glass") != null
+                && model.Find("Tract/Stomach") != null
+                && model.Find("Tract/Jejunum") != null
+                && model.Find("Tract/DescendingColon") != null
+                && model.Find("Section/TubeA") != null
+                && model.Find("Dry/TubeA") != null
+                && model.GetComponent<NutritionFlow>() != null;
+            if (!assetsReady || current)
+                return false;
+            if (model != null)
+                UnityEngine.Object.DestroyImmediate(model.gameObject);
+            BuildNutrition(content.transform, new StringBuilder());
+            return true;
+        }
+
+        static void BuildNutrition(Transform content, StringBuilder log)
+        {
+            if (!AssetDatabase.IsValidFolder("Assets/Materials/Nutrition"))
+            {
+                if (!AssetDatabase.IsValidFolder("Assets/Materials"))
+                    AssetDatabase.CreateFolder("Assets", "Materials");
+                AssetDatabase.CreateFolder("Assets/Materials", "Nutrition");
+            }
+
+            PrepareNutritionModels();
+            Material apple = NutritionMat("Apple.mat", new Color(0.86f, 0.18f, 0.16f, 1f), 0.28f, false);
+            Material leaf = NutritionMat("Leaf.mat", new Color(0.28f, 0.62f, 0.22f, 1f), 0.16f, false);
+            Material carrot = NutritionMat("Carrot.mat", new Color(0.95f, 0.48f, 0.12f, 1f), 0.24f, false);
+            Material carrotTop = NutritionMat("CarrotTop.mat", new Color(0.24f, 0.58f, 0.2f, 1f), 0.14f, false);
+            Material bread = NutritionMat("Bread.mat", new Color(0.86f, 0.62f, 0.34f, 1f), 0.18f, false);
+            Material seeds = NutritionMat("Seeds.mat", new Color(0.32f, 0.18f, 0.08f, 1f), 0.1f, false);
+            Material glass = NutritionMat("Glass.mat", new Color(0.82f, 0.9f, 0.94f, 0.38f), 0.45f, true);
+            Material water = NutritionMat("Water.mat", new Color(0.32f, 0.66f, 0.92f, 0.78f), 0.35f, true);
+            Material stomach = NutritionMat("Stomach.mat", new Color(0.88f, 0.5f, 0.44f, 1f), 0.18f, false);
+            Material bowel = NutritionMat("Bowel.mat", new Color(0.86f, 0.58f, 0.5f, 1f), 0.16f, false);
+            Material colon = NutritionMat("Colon.mat", new Color(0.74f, 0.48f, 0.4f, 1f), 0.14f, false);
+            Material mouth = NutritionMat("Mouth.mat", new Color(0.84f, 0.62f, 0.58f, 1f), 0.16f, false);
+            Material tube = NutritionMat("Tube.mat", new Color(0.94f, 0.62f, 0.58f, 0.34f), 0.12f, true);
+            Material dryTube = NutritionMat("DryTube.mat", new Color(0.78f, 0.66f, 0.56f, 0.62f), 0.06f, true);
+            Material bite = NutritionMat("Bite.mat", new Color(0.8f, 0.46f, 0.22f, 1f), 0.2f, false);
+            Material fiber = NutritionMat("Fiber.mat", new Color(0.32f, 0.64f, 0.24f, 1f), 0.16f, false);
+            Material soft = NutritionMat("Soft.mat", new Color(0.66f, 0.44f, 0.24f, 1f), 0.14f, false);
+            Material drop = NutritionMat("Drop.mat", new Color(0.4f, 0.72f, 0.94f, 0.8f), 0.3f, true);
+            Material hard = NutritionMat("Hard.mat", new Color(0.38f, 0.26f, 0.16f, 1f), 0.05f, false);
+
+            GameObject model = new GameObject("Model");
+            model.transform.SetParent(content, false);
+
+            GameObject foodsObject = new GameObject("Foods");
+            foodsObject.transform.SetParent(model.transform, false);
+            Transform foods = foodsObject.transform;
+            PlaceAux(NutritionDir, foods, "Apple", "Apple", apple, new Vector3(-0.034f, 0.018f, 0f), Vector3.one);
+            PlaceAux(NutritionDir, foods, "Leaf", "Leaf", leaf, new Vector3(-0.034f, 0.018f, 0f), Vector3.one);
+            PlaceAux(NutritionDir, foods, "Carrot", "Carrot", carrot, new Vector3(-0.010f, 0.004f, 0f), Vector3.one);
+            PlaceAux(NutritionDir, foods, "CarrotTop", "CarrotTop", carrotTop, new Vector3(-0.010f, 0.004f, 0f), Vector3.one);
+            PlaceAux(NutritionDir, foods, "Bread", "Bread", bread, new Vector3(-0.034f, 0.046f, 0f), Vector3.one);
+            PlaceAux(NutritionDir, foods, "Seeds", "Seeds", seeds, new Vector3(-0.034f, 0.046f, 0f), Vector3.one);
+            PlaceAux(NutritionDir, foods, "Glass", "Glass", glass, new Vector3(-0.010f, 0.052f, 0f), Vector3.one);
+            PlaceAux(NutritionDir, foods, "WaterFill", "Water", water, new Vector3(-0.010f, 0.052f, 0f), Vector3.one);
+
+            GameObject tractObject = new GameObject("Tract");
+            tractObject.transform.SetParent(model.transform, false);
+            Transform tract = tractObject.transform;
+            PlaceAux(DigestiveDir, tract, "MouthJaws", "MouthJaws", mouth, new Vector3(0.022f, 0.066f, 0f), Vector3.one * 0.62f);
+            PlaceAux(DigestiveDir, tract, "MouthTeeth", "MouthTeeth", mouth, new Vector3(0.022f, 0.062f, 0.004f), Vector3.one * 0.62f);
+            PlaceAux(DigestiveDir, tract, "Stomach", "Stomach", stomach, new Vector3(0.024f, 0.042f, 0f), Vector3.one * 0.82f);
+            PlaceAux(DigestiveDir, tract, "Jejunum", "Jejunum", bowel, new Vector3(0.022f, 0.020f, 0f), Vector3.one * 0.62f);
+            PlaceAux(DigestiveDir, tract, "AscendingColon", "AscendingColon", colon, new Vector3(0.008f, 0.018f, 0f), Vector3.one * 0.9f);
+            PlaceAux(DigestiveDir, tract, "TransverseColon", "TransverseColon", colon, new Vector3(0.022f, 0.028f, 0.003f), Vector3.one * 0.7f);
+            PlaceAux(DigestiveDir, tract, "DescendingColon", "DescendingColon", colon, new Vector3(0.036f, 0.018f, 0f), Vector3.one * 0.9f);
+
+            Material[] sectionMaterials = { tube, tube, tube, tube };
+            BuildTubeRow(model.transform, "Section", sectionMaterials, fiber, soft, drop, null);
+            Material[] dryMaterials = { dryTube, dryTube, dryTube, dryTube };
+            BuildTubeRow(model.transform, "Dry", dryMaterials, null, null, null, hard);
+            Transform dryRoot = model.transform.Find("Dry");
+            dryRoot.localScale = Vector3.one * 0.001f;
+            Transform sectionRoot = model.transform.Find("Section");
+            sectionRoot.localScale = Vector3.one * 0.001f;
+
+            PlaceAux(NutritionDir, model.transform, "Sphere", "BiteTemplate", bite, Vector3.zero, Vector3.one * 0.006f);
+            HideTemplate(model.transform, "BiteTemplate");
+
+            TextAsset path = AssetDatabase.LoadAssetAtPath<TextAsset>(NutritionDir + "nutrition-paths.txt");
+            NutritionFlow flow = model.AddComponent<NutritionFlow>();
+            SerializedObject serialized = new SerializedObject(flow);
+            SerializedProperty layout = serialized.FindProperty("layoutAsset");
+            if (layout != null)
+                layout.objectReferenceValue = path;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            LiftAbovePage(model.transform, 0.008f);
+            log.AppendLine("nutrition placed");
+        }
+
+        static void BuildTubeRow(Transform model, string name, Material[] walls, Material fiber, Material soft, Material drop, Material hard)
+        {
+            GameObject rootObject = new GameObject(name);
+            rootObject.transform.SetParent(model, false);
+            Transform root = rootObject.transform;
+            string[] labels = { "TubeA", "TubeB", "TubeC", "TubeD" };
+            float[] xs = { -0.024f, -0.008f, 0.008f, 0.024f };
+            for (int i = 0; i < labels.Length; i++)
+                PlaceAux(NutritionDir, root, "Tube", labels[i], walls[i], new Vector3(xs[i], 0f, 0f), Vector3.one);
+            if (fiber != null)
+            {
+                PlaceAux(NutritionDir, root, "Fiber", "FiberTemplate", fiber, Vector3.zero, Vector3.one);
+                PlaceAux(NutritionDir, root, "Sphere", "SoftTemplate", soft, Vector3.zero, Vector3.one * 0.007f);
+                PlaceAux(NutritionDir, root, "Sphere", "DropTemplate", drop, Vector3.zero, Vector3.one * 0.005f);
+                HideTemplate(root, "FiberTemplate");
+                HideTemplate(root, "SoftTemplate");
+                HideTemplate(root, "DropTemplate");
+            }
+            if (hard != null)
+            {
+                PlaceAux(NutritionDir, root, "Sphere", "HardTemplate", hard, Vector3.zero, Vector3.one * 0.005f);
+                HideTemplate(root, "HardTemplate");
+            }
+        }
+
+        static void PrepareNutritionModels()
+        {
+            string[] names = { "Apple", "Leaf", "Carrot", "CarrotTop", "Bread", "Seeds", "Glass", "WaterFill", "Tube", "Fiber", "Sphere" };
+            for (int i = 0; i < names.Length; i++)
+            {
+                ModelImporter importer = AssetImporter.GetAtPath(NutritionDir + names[i] + ".obj") as ModelImporter;
+                if (importer == null)
+                    continue;
+                importer.materialImportMode = ModelImporterMaterialImportMode.None;
+                importer.importNormals = ModelImporterNormals.Calculate;
+                importer.normalCalculationMode = ModelImporterNormalCalculationMode.AreaAndAngleWeighted;
+                importer.normalSmoothingAngle = 70f;
+                importer.importTangents = ModelImporterTangents.None;
+                importer.importCameras = false;
+                importer.importLights = false;
+                importer.meshCompression = ModelImporterMeshCompression.Off;
+                importer.indexFormat = ModelImporterIndexFormat.UInt16;
+                importer.SaveAndReimport();
+            }
+        }
+
+        static Material NutritionMat(string fileName, Color color, float gloss, bool transparent)
+        {
+            string assetPath = NutritionMaterialDir + fileName;
             Material material = AssetDatabase.LoadAssetAtPath<Material>(assetPath);
             if (material == null)
             {

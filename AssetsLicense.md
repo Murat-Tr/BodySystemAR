@@ -154,3 +154,16 @@ Atıf:
 Atıf:
 
 “The liver, gallbladder, pancreas, stomach and duodenum on page 145 are reused from the MedMigrant digestive model (CC BY-SA 4.0), based on Z-Anatomy by Gauthier Kervyn (CC BY-SA 4.0) and BodyParts3D by The Database Center for Life Science / Kousaku Okubo (CC BY-SA 2.1 Japan). The bile duct, pancreatic duct and round droplets are original schematic teaching meshes. Bile is not shown as an enzyme.”
+
+## Sindirim sistemi sağlığı
+
+- Hedef: `body_099_healthynutrition` (genişlik 0.0531 m). Veritabanı dosyaları değiştirilmedi.
+- Mide, ağız, ince bağırsak ve kalın bağırsak parçaları 95. sayfadaki yüzeylerin kopyasıdır: `Assets/Models/Digestive/` altında `MouthJaws.obj`, `MouthTeeth.obj`, `Stomach.obj`, `Jejunum.obj`, `AscendingColon.obj`, `TransverseColon.obj`, `DescendingColon.obj`. Kaynak MedMigrant sindirim modeli, CC BY-SA 4.0; Z-Anatomy ve BodyParts3D dayanaklıdır. Kaynak örgü dosyaları değiştirilmedi.
+- Elma, havuç, tam tahıllı ekmek, su bardağı, bağırsak kesiti, lif ve yuvarlak içerik parçaları bu sayfa için çizilmiş şematik öğretim yüzeyleridir (`Assets/Models/Nutrition/`). Fotoğraf gerçekliğinde değildir.
+- Yeşil parçalar lifdir ve bağırsakta kalarak hareketi destekler; kana geçtiği gösterilmez. Mavi damlalar sudur. Açık kahverengi yuvarlaklar yumuşak içeriği, koyu ve yavaş ilerleyen yuvarlaklar yetersiz lif ve suyla sertleşmiş basitleştirilmiş içeriği temsil eder. Bu bir hastalık şeması değildir ve besinlerin bütün sindirim hastalıklarını önlediği gösterilmez.
+- 95, 104, 105, 107, 121, 122, 132, 133 ve 145. sayfa sahnelerine ve örgü dosyalarına dokunulmadı.
+
+Atıf:
+
+“The mouth, stomach, small intestine and colon segments on page 99 are reused from the MedMigrant digestive model (CC BY-SA 4.0), based on Z-Anatomy by Gauthier Kervyn (CC BY-SA 4.0) and BodyParts3D by The Database Center for Life Science / Kousaku Okubo (CC BY-SA 2.1 Japan). The foods, water glass, intestine section and round contents are original schematic teaching meshes. Fiber is not shown entering the blood.”
+
