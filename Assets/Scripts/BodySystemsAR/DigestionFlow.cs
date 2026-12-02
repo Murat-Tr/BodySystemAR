@@ -35,11 +35,18 @@ namespace BodySystemsAR
             Ensure();
         }
 
+        float shownAt;
+
+        void OnEnable()
+        {
+            shownAt = Time.time;
+        }
+
         void Update()
         {
             Ensure();
             if (ready)
-                Apply(Time.time);
+                Apply(Time.time - shownAt);
         }
 
         public void Preview(float seconds)

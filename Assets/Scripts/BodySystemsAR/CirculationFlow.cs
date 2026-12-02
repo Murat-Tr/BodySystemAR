@@ -68,13 +68,20 @@ namespace BodySystemsAR
             Build();
         }
 
+        float shownAt;
+
+        void OnEnable()
+        {
+            shownAt = Time.time;
+        }
+
         void Update()
         {
             if (!ready || chambers.Count < 4 || streams.Count < 4)
                 Build();
             if (!ready)
                 return;
-            Apply(Time.time);
+            Apply(Time.time - shownAt);
         }
 
         /// <summary>
