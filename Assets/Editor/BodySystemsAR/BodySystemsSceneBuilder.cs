@@ -108,11 +108,14 @@ namespace BodySystemsAR.EditorTools
                 bool vessels = RefreshVesselModel();
                 bool blood = RefreshBloodModel();
                 bool auxiliary = RefreshAuxiliaryModel();
-                if (repaired || refreshed || digested || breathed || exchanged || filtered || vessels || blood || auxiliary)
+                bool liver = RefreshLiverModel();
+                if (repaired || refreshed || digested || breathed || exchanged || filtered || vessels || blood || auxiliary || liver)
                 {
                     EditorSceneManager.MarkSceneDirty(scene);
                     EditorSceneManager.SaveScene(scene);
-                    Debug.Log(auxiliary
+                    Debug.Log(liver
+                        ? "BodySystemsAR liver and pancreas added."
+                        : auxiliary
                         ? "BodySystemsAR auxiliary organs added."
                         : blood
                         ? "BodySystemsAR blood components added."
@@ -193,6 +196,8 @@ namespace BodySystemsAR.EditorTools
                 contentProperty.objectReferenceValue = content.transform;
             trackerObject.ApplyModifiedPropertiesWithoutUndo();
 
+            if (def.Name == "bodyr2_145_liverpancreas")
+                BuildLiver(content.transform, log);
             if (def.Name == "bodyr2_133_auxiliaryorgans")
                 BuildAuxiliary(content.transform, log);
             if (def.Name == "bodyr2_107_bloodcomponents")
@@ -2005,6 +2010,183 @@ namespace BodySystemsAR.EditorTools
         static Material AuxMat(string fileName, Color color, float gloss, bool transparent)
         {
             string assetPath = AuxiliaryMaterialDir + fileName;
+            Material material = AssetDatabase.LoadAssetAtPath<Material>(assetPath);
+            if (material == null)
+            {
+                material = new Material(Shader.Find("Standard"));
+                AssetDatabase.CreateAsset(material, assetPath);
+            }
+            material.color = color;
+            material.SetFloat("_Glossiness", gloss);
+            material.SetFloat("_Metallic", 0f);
+            material.SetFloat("_SpecularHighlights", 0f);
+            material.SetFloat("_GlossyReflections", 0f);
+            if (transparent)
+                SetTransparent(material);
+            else
+            {
+                material.SetFloat("_Mode", 0f);
+                material.SetInt("_ZWrite", 1);
+                material.DisableKeyword("_ALPHABLEND_ON");
+                material.renderQueue = -1;
+            }
+            EditorUtility.SetDirty(material);
+            return material;
+        }
+
+        const string LiverDir = "Assets/Models/LiverPancreas/";
+        const string LiverMaterialDir = "Assets/Materials/LiverPancreas/";
+
+        // Page 145 only. The other Refresh methods stay responsible for their own pages.
+        public static bool RefreshLiverModel()
+        {
+            GameObject content = GameObject.Find("bodyr2_145_liverpancreas/ARContent");
+            if (content == null)
+                return false;
+            bool assetsReady = AssetDatabase.LoadAssetAtPath<GameObject>(LiverDir + "BileDuct.obj") != null
+                && AssetDatabase.LoadAssetAtPath<GameObject>(LiverDir + "PancreaticDuct.obj") != null
+                && AssetDatabase.LoadAssetAtPath<TextAsset>(LiverDir + "liver-paths.txt") != null
+                && AssetDatabase.LoadAssetAtPath<GameObject>(DigestiveDir + "Liver.obj") != null
+                && AssetDatabase.LoadAssetAtPath<GameObject>(DigestiveDir + "Duodenum.obj") != null;
+            Transform model = content.transform.Find("Model");
+            bool current = model != null
+                && model.Find("Anatomy/Liver") != null
+                && model.Find("Anatomy/Gallbladder") != null
+                && model.Find("Anatomy/Pancreas") != null
+                && model.Find("Anatomy/Stomach") != null
+                && model.Find("Anatomy/Duodenum") != null
+                && model.Find("Anatomy/BileDuct") != null
+                && model.Find("Anatomy/PancreaticDuct") != null
+                && model.Find("Emulsion/LargeA") != null
+                && model.GetComponent<LiverPancreasFlow>() != null;
+            if (!assetsReady || current)
+                return false;
+            if (model != null)
+                UnityEngine.Object.DestroyImmediate(model.gameObject);
+            BuildLiver(content.transform, new StringBuilder());
+            return true;
+        }
+
+        static void BuildLiver(Transform content, StringBuilder log)
+        {
+            if (!AssetDatabase.IsValidFolder("Assets/Materials/LiverPancreas"))
+            {
+                if (!AssetDatabase.IsValidFolder("Assets/Materials"))
+                    AssetDatabase.CreateFolder("Assets", "Materials");
+                AssetDatabase.CreateFolder("Assets/Materials", "LiverPancreas");
+            }
+
+            PrepareLiverModels();
+            Material liver = LiverMat("Liver.mat", new Color(0.74f, 0.32f, 0.28f, 1f), 0.16f, false);
+            Material gallbladder = LiverMat("Gallbladder.mat", new Color(0.46f, 0.66f, 0.30f, 1f), 0.28f, false);
+            Material pancreas = LiverMat("Pancreas.mat", new Color(0.93f, 0.76f, 0.52f, 1f), 0.22f, false);
+            Material stomach = LiverMat("Stomach.mat", new Color(0.86f, 0.50f, 0.44f, 1f), 0.2f, false);
+            Material duodenum = LiverMat("Duodenum.mat", new Color(0.86f, 0.60f, 0.50f, 1f), 0.22f, false);
+            Material bileDuct = LiverMat("BileDuct.mat", new Color(0.62f, 0.76f, 0.18f, 0.78f), 0.2f, true);
+            Material pancreaticDuct = LiverMat("PancreaticDuct.mat", new Color(0.42f, 0.66f, 0.90f, 0.72f), 0.2f, true);
+            Material bile = LiverMat("Bile.mat", new Color(0.70f, 0.82f, 0.16f, 0.9f), 0.35f, true);
+            Material juice = LiverMat("Juice.mat", new Color(0.55f, 0.78f, 0.96f, 0.82f), 0.3f, true);
+            Material carb = LiverMat("EnzymeCarb.mat", new Color(0.95f, 0.62f, 0.18f, 1f), 0.35f, false);
+            Material protein = LiverMat("EnzymeProtein.mat", new Color(0.82f, 0.32f, 0.42f, 1f), 0.35f, false);
+            Material lipase = LiverMat("EnzymeLipase.mat", new Color(0.95f, 0.86f, 0.42f, 1f), 0.35f, false);
+            Material fat = LiverMat("FatDrop.mat", new Color(0.98f, 0.78f, 0.12f, 0.92f), 0.45f, true);
+            Material food = LiverMat("Food.mat", new Color(0.62f, 0.40f, 0.20f, 1f), 0.18f, false);
+
+            var placements = new System.Collections.Generic.Dictionary<string, Vector3>();
+            TextAsset path = AssetDatabase.LoadAssetAtPath<TextAsset>(LiverDir + "liver-paths.txt");
+            if (path != null)
+                ReadPlacements(path.text, placements);
+
+            GameObject model = new GameObject("Model");
+            model.transform.SetParent(content, false);
+            GameObject anatomyObject = new GameObject("Anatomy");
+            anatomyObject.transform.SetParent(model.transform, false);
+            anatomyObject.transform.localScale = Vector3.one * 1.45f;
+            Transform anatomy = anatomyObject.transform;
+            Vector3 liverPlace;
+            Vector3 gallbladderPlace;
+            Vector3 pancreasPlace;
+            Vector3 stomachPlace;
+            Vector3 duodenumPlace;
+            if (!placements.TryGetValue("Liver", out liverPlace))
+                liverPlace = Vector3.zero;
+            if (!placements.TryGetValue("Gallbladder", out gallbladderPlace))
+                gallbladderPlace = Vector3.zero;
+            if (!placements.TryGetValue("Pancreas", out pancreasPlace))
+                pancreasPlace = Vector3.zero;
+            if (!placements.TryGetValue("Stomach", out stomachPlace))
+                stomachPlace = Vector3.zero;
+            if (!placements.TryGetValue("Duodenum", out duodenumPlace))
+                duodenumPlace = Vector3.zero;
+            PlaceAux(DigestiveDir, anatomy, "Liver", "Liver", liver, liverPlace, Vector3.one);
+            PlaceAux(DigestiveDir, anatomy, "Gallbladder", "Gallbladder", gallbladder, gallbladderPlace, Vector3.one);
+            PlaceAux(DigestiveDir, anatomy, "Pancreas", "Pancreas", pancreas, pancreasPlace, Vector3.one);
+            PlaceAux(DigestiveDir, anatomy, "Stomach", "Stomach", stomach, stomachPlace, Vector3.one);
+            PlaceAux(DigestiveDir, anatomy, "Duodenum", "Duodenum", duodenum, duodenumPlace, Vector3.one);
+            PlaceAux(LiverDir, anatomy, "BileDuct", "BileDuct", bileDuct, Vector3.zero, Vector3.one);
+            PlaceAux(LiverDir, anatomy, "PancreaticDuct", "PancreaticDuct", pancreaticDuct, Vector3.zero, Vector3.one);
+            PlaceAux(LiverDir, anatomy, "Sphere", "BileTemplate", bile, Vector3.zero, Vector3.one * 0.0034f);
+            PlaceAux(LiverDir, anatomy, "Sphere", "BileFlowTemplate", bile, Vector3.zero, Vector3.one * 0.0034f);
+            PlaceAux(LiverDir, anatomy, "Sphere", "JuiceTemplate", juice, Vector3.zero, Vector3.one * 0.0032f);
+            PlaceAux(LiverDir, anatomy, "Sphere", "EnzymeCarb", carb, Vector3.zero, Vector3.one * 0.0028f);
+            PlaceAux(LiverDir, anatomy, "Sphere", "EnzymeProtein", protein, Vector3.zero, Vector3.one * 0.0028f);
+            PlaceAux(LiverDir, anatomy, "Sphere", "EnzymeLipase", lipase, Vector3.zero, Vector3.one * 0.0028f);
+            PlaceAux(LiverDir, anatomy, "Sphere", "FoodTemplate", food, Vector3.zero, Vector3.one * 0.0065f);
+            HideTemplate(anatomy, "BileTemplate");
+            HideTemplate(anatomy, "BileFlowTemplate");
+            HideTemplate(anatomy, "JuiceTemplate");
+            HideTemplate(anatomy, "EnzymeCarb");
+            HideTemplate(anatomy, "EnzymeProtein");
+            HideTemplate(anatomy, "EnzymeLipase");
+            HideTemplate(anatomy, "FoodTemplate");
+
+            GameObject emulsionObject = new GameObject("Emulsion");
+            emulsionObject.transform.SetParent(model.transform, false);
+            emulsionObject.transform.localPosition = new Vector3(0f, 0.02f, -0.04f);
+            emulsionObject.transform.localScale = Vector3.one * 0.001f;
+            Transform emulsion = emulsionObject.transform;
+            PlaceAux(LiverDir, emulsion, "Sphere", "LargeA", fat, new Vector3(-0.012f, 0f, 0f), Vector3.one * 0.016f);
+            PlaceAux(LiverDir, emulsion, "Sphere", "LargeB", fat, Vector3.zero, Vector3.one * 0.016f);
+            PlaceAux(LiverDir, emulsion, "Sphere", "LargeC", fat, new Vector3(0.012f, 0f, 0f), Vector3.one * 0.016f);
+            PlaceAux(LiverDir, emulsion, "Sphere", "SmallTemplate", fat, Vector3.zero, Vector3.one * 0.005f);
+            PlaceAux(LiverDir, emulsion, "Sphere", "BileHint", bile, Vector3.zero, Vector3.one * 0.0065f);
+            HideTemplate(emulsion, "SmallTemplate");
+            HideTemplate(emulsion, "BileHint");
+
+            LiverPancreasFlow flow = model.AddComponent<LiverPancreasFlow>();
+            SerializedObject serialized = new SerializedObject(flow);
+            SerializedProperty layout = serialized.FindProperty("layoutAsset");
+            if (layout != null)
+                layout.objectReferenceValue = path;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            LiftAbovePage(model.transform, 0.01f);
+            log.AppendLine("liver pancreas placed");
+        }
+
+        static void PrepareLiverModels()
+        {
+            string[] names = { "BileDuct", "PancreaticDuct", "Sphere" };
+            for (int i = 0; i < names.Length; i++)
+            {
+                ModelImporter importer = AssetImporter.GetAtPath(LiverDir + names[i] + ".obj") as ModelImporter;
+                if (importer == null)
+                    continue;
+                importer.materialImportMode = ModelImporterMaterialImportMode.None;
+                importer.importNormals = ModelImporterNormals.Calculate;
+                importer.normalCalculationMode = ModelImporterNormalCalculationMode.AreaAndAngleWeighted;
+                importer.normalSmoothingAngle = 70f;
+                importer.importTangents = ModelImporterTangents.None;
+                importer.importCameras = false;
+                importer.importLights = false;
+                importer.meshCompression = ModelImporterMeshCompression.Off;
+                importer.indexFormat = ModelImporterIndexFormat.UInt16;
+                importer.SaveAndReimport();
+            }
+        }
+
+        static Material LiverMat(string fileName, Color color, float gloss, bool transparent)
+        {
+            string assetPath = LiverMaterialDir + fileName;
             Material material = AssetDatabase.LoadAssetAtPath<Material>(assetPath);
             if (material == null)
             {

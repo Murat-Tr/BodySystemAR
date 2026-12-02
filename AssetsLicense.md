@@ -142,3 +142,15 @@ Atıf:
 Atıf:
 
 “Skin layers, the coiled sweat gland, pores, hair follicle and capillaries on page 133 are original schematic teaching meshes. Lungs, trachea and bronchi are reused from the MedMigrant respiratory model resp.glb (CC BY-SA 4.0). The large intestine and rectum are reused from the MedMigrant digestive model (CC BY-SA 4.0). Both are based on Z-Anatomy by Gauthier Kervyn (CC BY-SA 4.0) and BodyParts3D by The Database Center for Life Science / Kousaku Okubo (CC BY-SA 2.1 Japan). The lumps in the intestine are undigested food, not metabolic waste.”
+
+## Karaciğer ve pankreas
+
+- Hedef: `bodyr2_145_liverpancreas` (genişlik 0.070 m). Veritabanı dosyaları değiştirilmedi.
+- Karaciğer, safra kesesi, pankreas, mide ve onikiparmak bağırsağı 95. sayfadaki yüzeylerin kopyasıdır: `Assets/Models/Digestive/` altında `Liver.obj`, `Gallbladder.obj`, `Pancreas.obj`, `Stomach.obj`, `Duodenum.obj`. Kaynak MedMigrant sindirim modeli, CC BY-SA 4.0; Z-Anatomy ve BodyParts3D dayanaklıdır. Kaynak örgü dosyaları değiştirilmedi.
+- Safra kanalı, pankreas kanalı ve yuvarlak damlacıklar bu sayfa için çizilmiş şematik öğretim yüzeyleridir (`Assets/Models/LiverPancreas/`). Histolojik ölçekte değildir.
+- Yeşil akış safradır. Safra bir enzim değildir; yağın küçük damlacıklara ayrılması fizikseldir. Mavi akış pankreas öz suyudur. Turuncu, kırmızı ve krem parçacıklar karbonhidrat, protein ve yağların kimyasal sindirimine katılan şematik enzimlerdir. Her iki salgı da mideye değil onikiparmak bağırsağına gider.
+- 95, 104, 105, 107, 121, 122, 132 ve 133. sayfa sahnelerine ve örgü dosyalarına dokunulmadı.
+
+Atıf:
+
+“The liver, gallbladder, pancreas, stomach and duodenum on page 145 are reused from the MedMigrant digestive model (CC BY-SA 4.0), based on Z-Anatomy by Gauthier Kervyn (CC BY-SA 4.0) and BodyParts3D by The Database Center for Life Science / Kousaku Okubo (CC BY-SA 2.1 Japan). The bile duct, pancreatic duct and round droplets are original schematic teaching meshes. Bile is not shown as an enzyme.”
