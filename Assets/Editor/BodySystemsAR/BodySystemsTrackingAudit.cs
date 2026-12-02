@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.IO;
 using System.Text;
 using UnityEditor;
 using UnityEngine;
@@ -12,6 +13,14 @@ namespace BodySystemsAR.EditorTools
     /// </summary>
     public static class BodySystemsTrackingAudit
     {
+        [MenuItem("BodySystemsAR/Audit Tracking")]
+        public static void RunFromMenu()
+        {
+            string text = Run();
+            string path = Path.Combine(Directory.GetParent(Application.dataPath).FullName, "Temp", "tracking-audit.txt");
+            File.WriteAllText(path, text);
+        }
+
         public static string Run()
         {
             var report = new StringBuilder();
@@ -34,6 +43,8 @@ namespace BodySystemsAR.EditorTools
                     withContent++;
                 float width = 0f;
                 string dataset = "missing";
+                string motion = "missing";
+                string optimization = "missing";
                 if (hasObserver)
                 {
                     width = image.GetSize().x;
@@ -41,6 +52,15 @@ namespace BodySystemsAR.EditorTools
                     SerializedProperty path = serialized.FindProperty("mDataSetPath");
                     if (path != null)
                         dataset = path.stringValue;
+                    SerializedProperty motionHint = serialized.FindProperty("mMotionHint");
+                    if (motionHint != null)
+                        motion = motionHint.intValue.ToString(CultureInfo.InvariantCulture);
+                    SerializedProperty tracking = serialized.FindProperty("mTrackingOptimization");
+                    SerializedProperty upgrade = serialized.FindProperty("mTrackingOptimizationNeedsUpgrade");
+                    if (tracking != null)
+                        optimization = tracking.intValue.ToString(CultureInfo.InvariantCulture);
+                    if (upgrade != null && upgrade.boolValue)
+                        optimization += "_needs_upgrade";
                 }
                 wasActive[i] = model != null && model.gameObject.activeSelf;
                 report.Append(content.name);
@@ -48,6 +68,9 @@ namespace BodySystemsAR.EditorTools
                 report.Append(" dataset=").Append(dataset);
                 report.Append(" observer=").Append(hasObserver ? "yes" : "no");
                 report.Append(" content=").Append(hasModel ? "yes" : "no");
+                report.Append(" motion_hint=").Append(motion);
+                report.Append(" tracking=").Append(optimization);
+                report.Append(" distance_50cm=").Append(width > 0f && width < 0.08f ? "weak_small_target" : "size_ok");
                 report.Append('\n');
             }
 

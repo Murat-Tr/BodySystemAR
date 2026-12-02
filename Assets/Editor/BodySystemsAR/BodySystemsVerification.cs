@@ -89,6 +89,8 @@ namespace BodySystemsAR.EditorTools
                 EditorPrefs.SetBool("MCPForUnity.AutoStartOnLoad", true);
                 bool started = MCPServiceLocator.Server.StartLocalHttpServer(quiet: true);
                 Debug.Log("BodySystemsAR MCP start requested: " + started);
+                if (MCPServiceLocator.Server.IsLocalHttpServerReachable())
+                    _ = MCPServiceLocator.Bridge.StartAsync();
             }
             catch (Exception exception)
             {

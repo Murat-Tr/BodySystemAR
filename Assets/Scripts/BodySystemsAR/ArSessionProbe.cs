@@ -19,6 +19,9 @@ namespace BodySystemsAR
 
         float startedAt;
         float smoothedDelta = 0.033f;
+        float nextFlush;
+        int fpsFrames;
+        float fpsSum;
         bool sawTracked;
         readonly StringBuilder pending = new StringBuilder();
 
@@ -80,6 +83,7 @@ namespace BodySystemsAR
         void Awake()
         {
             instance = this;
+            lastStatus.Clear();
             startedAt = Time.realtimeSinceStartup;
             pending.AppendLine("utc=" + System.DateTime.UtcNow.ToString("o", CultureInfo.InvariantCulture));
             pending.AppendLine("database=Vuforia/BodySystemsAR.dat");
@@ -89,9 +93,7 @@ namespace BodySystemsAR
             pending.Append(early);
             early.Clear();
             WriteTrials();
-            ObserverBehaviour[] observers = GetComponentsInChildren<ObserverBehaviour>(true);
-            for (int i = 0; i < observers.Length; i++)
-                observers[i].OnTargetStatusChanged += OnTargetStatusChanged;
+            nextFlush = Time.unscaledTime + 5f;
         }
 
         static void WriteTrials()
@@ -116,14 +118,21 @@ namespace BodySystemsAR
                 instance = null;
         }
 
-        void OnTargetStatusChanged(ObserverBehaviour behaviour, TargetStatus status)
-        {
-            Debug.Log("BodySystemsAR probe " + behaviour.TargetName + " " + status.Status + " " + status.StatusInfo);
-        }
-
         void Update()
         {
-            smoothedDelta = Mathf.Lerp(smoothedDelta, Time.unscaledDeltaTime, 0.05f);
+            float delta = Time.unscaledDeltaTime;
+            if (delta > 0.0001f && delta < 0.5f)
+            {
+                smoothedDelta = Mathf.Lerp(smoothedDelta, delta, 0.05f);
+                fpsFrames++;
+                fpsSum += 1f / delta;
+            }
+
+            if (Time.unscaledTime >= nextFlush)
+            {
+                nextFlush = Time.unscaledTime + 5f;
+                Flush();
+            }
         }
 
         void OnApplicationPause(bool paused)
@@ -135,7 +144,10 @@ namespace BodySystemsAR
         void Flush()
         {
             float fps = smoothedDelta > 0.0001f ? 1f / smoothedDelta : 0f;
+            float average = fpsFrames > 0 ? fpsSum / fpsFrames : 0f;
             pending.AppendLine("smoothed_fps=" + fps.ToString("0.0", CultureInfo.InvariantCulture));
+            pending.AppendLine("average_fps=" + average.ToString("0.0", CultureInfo.InvariantCulture));
+            pending.AppendLine("fps_frames=" + fpsFrames.ToString(CultureInfo.InvariantCulture));
             pending.AppendLine("tracked=" + sawTracked.ToString());
             string path = Path.Combine(Application.persistentDataPath, "BodySystemsAR-probe.txt");
             File.AppendAllText(path, pending.ToString());

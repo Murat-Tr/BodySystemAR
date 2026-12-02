@@ -6,9 +6,9 @@ namespace BodySystemsAR
     /// <summary>
     /// Sets the camera and device-pose options before Vuforia starts.
     /// Continuous focus is requested only when the device supports it.
-    /// Engine 11.4.4 rejects MODE_OPTIMIZE_QUALITY (camera preset value 2), so the
-    /// supported default camera mode is kept. Device pose tracking stays off so a
-    /// page that leaves the camera is not extended-tracked.
+    /// Startup stays on MODE_DEFAULT. On Android, MODE_OPTIMIZE_QUALITY is used
+    /// only when the engine accepts it and its video mode is at least 30 fps.
+    /// Device pose tracking stays off so a page that leaves the camera is not extended-tracked.
     /// </summary>
     public static class ArCameraSetup
     {
@@ -20,10 +20,13 @@ namespace BodySystemsAR
             {
                 config.Vuforia.CameraFocusMode = FocusMode.FOCUS_MODE_CONTINUOUSAUTO;
                 config.Vuforia.CameraDeviceMode = CameraMode.MODE_DEFAULT;
+                config.Vuforia.MaxSimultaneousImageTargets = 1;
                 config.DeviceTracker.AutoInitAndStartTracker = false;
             }
 
+            VuforiaApplication.Instance.OnVuforiaStarted -= OnStarted;
             VuforiaApplication.Instance.OnVuforiaStarted += OnStarted;
+            VuforiaApplication.Instance.OnVuforiaPaused -= OnPaused;
             VuforiaApplication.Instance.OnVuforiaPaused += OnPaused;
         }
 
@@ -32,7 +35,20 @@ namespace BodySystemsAR
             VuforiaBehaviour behaviour = VuforiaBehaviour.Instance;
             if (behaviour != null)
                 behaviour.SetWorldCenter(WorldCenterMode.FIRST_TARGET, null);
+            StopDevicePose();
             ApplySupportedCameraSettings();
+        }
+
+        static void StopDevicePose()
+        {
+            DevicePoseBehaviour[] poses = Object.FindObjectsByType<DevicePoseBehaviour>(
+                FindObjectsInactive.Include, FindObjectsSortMode.None);
+            for (int i = 0; i < poses.Length; i++)
+            {
+                if (poses[i] != null && poses[i].enabled)
+                    poses[i].enabled = false;
+            }
+            ArSessionProbe.Note("device_pose_behaviours=" + poses.Length.ToString());
         }
 
         static void OnPaused(bool paused)
@@ -58,14 +74,39 @@ namespace BodySystemsAR
                 && camera.SetExposureMode(ExposureMode.EXPOSURE_MODE_CONTINUOUSAUTO))
                 exposure = "EXPOSURE_MODE_CONTINUOUSAUTO";
 
+            string mode = SelectCameraMode(camera);
             VideoModeData video = camera.GetVideoMode();
             ArSessionProbe.NoteCamera(
-                camera.CameraMode.ToString(),
+                mode,
                 focus,
                 exposure,
                 video.width,
                 video.height,
                 video.frameRate);
+            ArSessionProbe.Note("recommended_fps=" + camera.GetRecommendedFPS().ToString("0.0", System.Globalization.CultureInfo.InvariantCulture));
+        }
+
+        /// <summary>
+        /// Quality mode is a higher-resolution preset. It is applied only on Android,
+        /// and only when Vuforia accepts it at 30 fps or more. The startup configuration
+        /// stays on the default preset so an unsupported mode cannot stop the engine.
+        /// </summary>
+        static string SelectCameraMode(CameraDevice camera)
+        {
+            if (Application.platform != RuntimePlatform.Android)
+                return camera.CameraMode + "_quality_not_forced";
+
+            if (!camera.SetCameraMode(CameraMode.MODE_OPTIMIZE_QUALITY))
+                return camera.CameraMode + "_quality_rejected";
+
+            VideoModeData quality = camera.GetVideoMode();
+            if (quality.frameRate > 0f && quality.frameRate < 30f)
+            {
+                camera.SetCameraMode(CameraMode.MODE_DEFAULT);
+                return "MODE_DEFAULT_quality_below_30fps";
+            }
+
+            return camera.CameraMode.ToString();
         }
     }
 }

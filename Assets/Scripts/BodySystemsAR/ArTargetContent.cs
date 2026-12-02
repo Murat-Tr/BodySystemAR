@@ -21,6 +21,12 @@ namespace BodySystemsAR
         float lostAt = -1f;
         bool shown;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics()
+        {
+            shownOwner = null;
+        }
+
         void Awake()
         {
             observer = GetComponent<ObserverBehaviour>();
@@ -49,8 +55,10 @@ namespace BodySystemsAR
             Hide();
         }
 
-        void Update()
+        void LateUpdate()
         {
+            if (observer != null)
+                ApplyTracking(observer.TargetStatus.Status);
             Evaluate(Time.realtimeSinceStartup);
         }
 
@@ -58,6 +66,7 @@ namespace BodySystemsAR
         {
             ArSessionProbe.NoteStatus(behaviour.TargetName, status.Status, status.StatusInfo);
             ApplyTracking(status.Status);
+            Evaluate(Time.realtimeSinceStartup);
         }
 
         /// <summary>
