@@ -88,3 +88,15 @@ Atıf:
 Atıf:
 
 “Lung surfaces, trachea and bronchi adapted from the MedMigrant respiratory model resp.glb (CC BY-SA 4.0), based on Z-Anatomy by Gauthier Kervyn (CC BY-SA 4.0) and BodyParts3D by The Database Center for Life Science / Kousaku Okubo (CC BY-SA 2.1 Japan). The magnified bronchiole, alveoli, capillary and red cells are original schematic teaching meshes.”
+
+## Boşaltım sistemi
+
+- Hedef: `bodyr2_132_urinary` (genişlik 0.171 m). Veritabanı dosyaları değiştirilmedi.
+- Böbreklerin dış biçimi, üreterler, idrar kesesi, üretranın başlangıç bölümleri, böbrek atardamarları, böbrek toplardamarları, karın aortu ve alt ana toplardamar: `Assets/Models/Urinary/Source/uro.glb`. Kaynak MedMigrant idrar sistemi modeli, CC BY-SA 4.0. Böbrek, mesane ve damar eksenleri BodyParts3D (The Database Center for Life Science / Kousaku Okubo, CC BY-SA 2.1 Japan). Üreterler, üretra bölümleri ve damar yüzeyleri MedMigrant tarafından kurulmuştur. Kemik çerçevesi Z-Anatomy (Gauthier Kervyn, CC BY-SA 4.0).
+- Bu 7. sınıf modeline prostat, penis, böbrek üstü bezleri, bel kasları ve böbreğin içindeki piramitler alınmadı. Üretra, sayfadaki kısa idrar kanalına uyacak şekilde mesanenin hemen altındaki bölümle sınırlandı.
+- Büyütülmüş nefron (glomerulus, getiren ve götüren damar, kıvrımlı boru ve geri emilim yolu): bu sayfa için çizilmiş şematik öğretim yüzeyleri, `Assets/Models/Urinary/` altında `Afferent.obj`, `Efferent.obj`, `Tubule.obj`, `Glomerulus.obj`. Histolojik ölçekte değildir. Kanın tamamı idrara dönüşmez; süzüntüden yararlı maddeler kana döner.
+- 95, 105, 121 ve 122. sayfa sahnelerine ve örgü dosyalarına dokunulmadı.
+
+Atıf:
+
+“Urinary organs adapted from the MedMigrant urinary model uro.glb (CC BY-SA 4.0). Kidney, bladder and vessel courses are based on BodyParts3D by The Database Center for Life Science / Kousaku Okubo (CC BY-SA 2.1 Japan); the skeleton frame is Z-Anatomy by Gauthier Kervyn (CC BY-SA 4.0). Ureters, the proximal urethra and the vessel surfaces were built by MedMigrant. The magnified nephron is an original schematic teaching mesh.”

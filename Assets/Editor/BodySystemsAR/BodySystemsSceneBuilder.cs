@@ -104,11 +104,14 @@ namespace BodySystemsAR.EditorTools
                 bool digested = RefreshDigestiveModel();
                 bool breathed = RefreshRespiratoryModel();
                 bool exchanged = RefreshLungStructureModel();
-                if (repaired || refreshed || digested || breathed || exchanged)
+                bool filtered = RefreshUrinaryModel();
+                if (repaired || refreshed || digested || breathed || exchanged || filtered)
                 {
                     EditorSceneManager.MarkSceneDirty(scene);
                     EditorSceneManager.SaveScene(scene);
-                    Debug.Log(exchanged
+                    Debug.Log(filtered
+                        ? "BodySystemsAR urinary model added."
+                        : exchanged
                         ? "BodySystemsAR lung structure model added."
                         : breathed
                         ? "BodySystemsAR respiration model added."
@@ -189,6 +192,8 @@ namespace BodySystemsAR.EditorTools
                 BuildRespiratory(content.transform, log);
             if (def.Name == "bodyr2_122_lungstructure")
                 BuildLungStructure(content.transform, log);
+            if (def.Name == "bodyr2_132_urinary")
+                BuildUrinary(content.transform, log);
 
             return go;
         }
@@ -1085,6 +1090,229 @@ namespace BodySystemsAR.EditorTools
         static Material LungTissue(string fileName, Color color, float gloss)
         {
             string assetPath = LungStructureMaterialDir + fileName;
+            Material material = AssetDatabase.LoadAssetAtPath<Material>(assetPath);
+            if (material == null)
+            {
+                material = new Material(Shader.Find("Standard"));
+                AssetDatabase.CreateAsset(material, assetPath);
+            }
+            material.color = color;
+            material.SetFloat("_Glossiness", gloss);
+            material.SetFloat("_Metallic", 0f);
+            material.SetFloat("_SpecularHighlights", 0f);
+            material.SetFloat("_GlossyReflections", 0f);
+            EditorUtility.SetDirty(material);
+            return material;
+        }
+
+        const string UrinaryDir = "Assets/Models/Urinary/";
+        const string UrinaryMaterialDir = "Assets/Materials/Urinary/";
+
+        public static bool RefreshUrinaryModel()
+        {
+            GameObject content = GameObject.Find("bodyr2_132_urinary/ARContent");
+            if (content == null)
+                return false;
+            bool assetsReady = AssetDatabase.LoadAssetAtPath<GameObject>(UrinaryDir + "KidneyLeft.obj") != null
+                && AssetDatabase.LoadAssetAtPath<TextAsset>(UrinaryDir + "urine-paths.txt") != null
+                && AssetDatabase.LoadAssetAtPath<GameObject>(UrinaryDir + "Tubule.obj") != null;
+            Transform model = content.transform.Find("Model");
+            bool current = model != null
+                && model.Find("Overview/Bladder") != null
+                && model.Find("Overview/Section/Tubule") != null
+                && model.GetComponent<UrineFlow>() != null;
+            if (!assetsReady || current)
+                return false;
+            if (model != null)
+                UnityEngine.Object.DestroyImmediate(model.gameObject);
+            BuildUrinary(content.transform, new StringBuilder());
+            return true;
+        }
+
+        static void BuildUrinary(Transform content, StringBuilder log)
+        {
+            if (!AssetDatabase.IsValidFolder("Assets/Materials/Urinary"))
+            {
+                if (!AssetDatabase.IsValidFolder("Assets/Materials"))
+                    AssetDatabase.CreateFolder("Assets", "Materials");
+                AssetDatabase.CreateFolder("Assets/Materials", "Urinary");
+            }
+
+            PrepareUrinaryModels();
+            Material kidney = UrinaryTissue("Kidney.mat", new Color(0.8f, 0.34f, 0.34f), 0.12f);
+            Material artery = UrinaryTissue("Artery.mat", new Color(0.74f, 0.12f, 0.14f), 0.2f);
+            Material vein = UrinaryTissue("Vein.mat", new Color(0.24f, 0.34f, 0.7f), 0.18f);
+            Material ureter = UrinaryTissue("Ureter.mat", new Color(0.91f, 0.8f, 0.66f), 0.14f);
+            Material bladder = UrinaryTissue("Bladder.mat", new Color(0.94f, 0.58f, 0.38f), 0.16f);
+            Material urethra = UrinaryTissue("Urethra.mat", new Color(0.84f, 0.48f, 0.38f), 0.14f);
+            Material afferent = UrinaryTissue("Afferent.mat", new Color(0.78f, 0.16f, 0.16f), 0.18f);
+            Material efferent = UrinaryTissue("Efferent.mat", new Color(0.62f, 0.18f, 0.38f), 0.16f);
+            Material tubule = UrinaryTissue("Tubule.mat", new Color(0.96f, 0.84f, 0.62f), 0.12f);
+            Material glomerulus = UrinaryTissue("Glomerulus.mat", new Color(0.82f, 0.2f, 0.2f), 0.2f);
+            Material capsule = UrinaryTissue("Capsule.mat", new Color(0.96f, 0.92f, 0.84f, 0.32f), 0.08f);
+            SetTransparent(capsule);
+            Material blood = UrinaryTissue("Blood.mat", new Color(0.8f, 0.1f, 0.12f), 0.24f);
+            Material venous = UrinaryTissue("Venous.mat", new Color(0.26f, 0.38f, 0.78f), 0.22f);
+            Material urine = UrinaryTissue("Urine.mat", new Color(0.96f, 0.74f, 0.2f), 0.28f);
+            Material reabsorb = UrinaryTissue("Reabsorb.mat", new Color(0.42f, 0.8f, 0.58f), 0.2f);
+
+            TextAsset layout = AssetDatabase.LoadAssetAtPath<TextAsset>(UrinaryDir + "urine-paths.txt");
+            Vector3 hilum = ReadUrinaryPoint(layout, "hilum");
+            Vector4 glomerulusPoint = ReadUrinaryPoint4(layout, "glomerulus");
+            Vector4 capsulePoint = ReadUrinaryPoint4(layout, "capsule");
+
+            GameObject model = new GameObject("Model");
+            model.transform.SetParent(content, false);
+            GameObject overview = new GameObject("Overview");
+            overview.transform.SetParent(model.transform, false);
+            overview.transform.localScale = Vector3.one * 0.72f;
+
+            PlaceUrinaryMesh(overview.transform, "KidneyLeft", kidney);
+            PlaceUrinaryMesh(overview.transform, "KidneyRight", kidney);
+            PlaceUrinaryMesh(overview.transform, "Aorta", artery);
+            PlaceUrinaryMesh(overview.transform, "VenaCava", vein);
+            PlaceUrinaryMesh(overview.transform, "RenalArteryLeft", artery);
+            PlaceUrinaryMesh(overview.transform, "RenalArteryRight", artery);
+            PlaceUrinaryMesh(overview.transform, "RenalVeinLeft", vein);
+            PlaceUrinaryMesh(overview.transform, "RenalVeinRight", vein);
+            PlaceUrinaryMesh(overview.transform, "UreterLeft", ureter);
+            PlaceUrinaryMesh(overview.transform, "UreterRight", ureter);
+            PlaceUrinaryPivot(overview.transform, "Bladder", bladder);
+            PlaceUrinaryMesh(overview.transform, "Urethra", urethra);
+
+            GameObject section = new GameObject("Section");
+            section.transform.SetParent(overview.transform, false);
+            section.transform.localPosition = hilum + new Vector3(0.006f, 0.01f, 0.02f);
+            section.transform.localRotation = Quaternion.Euler(12f, -24f, 8f);
+            section.transform.localScale = Vector3.one * 0.16f;
+            PlaceUrinaryMesh(section.transform, "Afferent", afferent);
+            PlaceUrinaryMesh(section.transform, "Efferent", efferent);
+            PlaceUrinaryMesh(section.transform, "Tubule", tubule);
+            PlaceUrinarySphere(section.transform, "Glomerulus", glomerulus, glomerulusPoint);
+            PlaceUrinarySphere(section.transform, "Capsule", capsule, capsulePoint);
+
+            LiftAbovePage(model.transform, 0.02f);
+            UrineFlow flow = model.AddComponent<UrineFlow>();
+            SerializedObject serialized = new SerializedObject(flow);
+            SetObject(serialized, "layoutAsset", layout);
+            SetObject(serialized, "bloodMaterial", blood);
+            SetObject(serialized, "venousMaterial", venous);
+            SetObject(serialized, "urineMaterial", urine);
+            SetObject(serialized, "reabsorbMaterial", reabsorb);
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            log.AppendLine("urinary lift " + model.transform.localPosition.y.ToString("F3"));
+        }
+
+        static void PlaceUrinaryMesh(Transform parent, string assetName, Material material)
+        {
+            GameObject asset = AssetDatabase.LoadAssetAtPath<GameObject>(UrinaryDir + assetName + ".obj");
+            if (asset == null)
+            {
+                Debug.LogError("Missing urinary mesh " + assetName);
+                return;
+            }
+            GameObject instance = UnityEngine.Object.Instantiate(asset, parent);
+            instance.name = assetName;
+            foreach (Renderer renderer in instance.GetComponentsInChildren<Renderer>())
+            {
+                renderer.sharedMaterial = material;
+                renderer.shadowCastingMode = ShadowCastingMode.Off;
+                renderer.receiveShadows = false;
+            }
+        }
+
+        static void PlaceUrinaryPivot(Transform parent, string assetName, Material material)
+        {
+            GameObject asset = AssetDatabase.LoadAssetAtPath<GameObject>(UrinaryDir + assetName + ".obj");
+            if (asset == null)
+                return;
+            GameObject instance = UnityEngine.Object.Instantiate(asset, parent);
+            instance.name = assetName + "Mesh";
+            Renderer renderer = instance.GetComponentInChildren<Renderer>();
+            if (renderer == null)
+                return;
+            renderer.sharedMaterial = material;
+            renderer.shadowCastingMode = ShadowCastingMode.Off;
+            renderer.receiveShadows = false;
+            Vector3 center = instance.transform.InverseTransformPoint(renderer.bounds.center);
+            GameObject pivot = new GameObject(assetName);
+            pivot.transform.SetParent(parent, false);
+            pivot.transform.localPosition = center;
+            instance.transform.SetParent(pivot.transform, false);
+            instance.transform.localPosition = -center;
+        }
+
+        static void PlaceUrinarySphere(Transform parent, string assetName, Material material, Vector4 placement)
+        {
+            GameObject asset = AssetDatabase.LoadAssetAtPath<GameObject>(UrinaryDir + "Glomerulus.obj");
+            if (asset == null)
+                return;
+            GameObject instance = UnityEngine.Object.Instantiate(asset, parent);
+            instance.name = assetName;
+            instance.transform.localPosition = new Vector3(placement.x, placement.y, placement.z);
+            instance.transform.localScale = Vector3.one * placement.w;
+            foreach (Renderer renderer in instance.GetComponentsInChildren<Renderer>())
+            {
+                renderer.sharedMaterial = material;
+                renderer.shadowCastingMode = ShadowCastingMode.Off;
+                renderer.receiveShadows = false;
+            }
+        }
+
+        static Vector3 ReadUrinaryPoint(TextAsset layout, string key)
+        {
+            Vector4 point = ReadUrinaryPoint4(layout, key);
+            return new Vector3(point.x, point.y, point.z);
+        }
+
+        static Vector4 ReadUrinaryPoint4(TextAsset layout, string key)
+        {
+            if (layout == null)
+                return Vector4.zero;
+            string[] lines = layout.text.Split('\n');
+            for (int i = 0; i < lines.Length; i++)
+            {
+                string[] part = lines[i].Trim().Split(' ');
+                if (part.Length < 4 || part[0] != key)
+                    continue;
+                float x = float.Parse(part[1], System.Globalization.CultureInfo.InvariantCulture);
+                float y = float.Parse(part[2], System.Globalization.CultureInfo.InvariantCulture);
+                float z = float.Parse(part[3], System.Globalization.CultureInfo.InvariantCulture);
+                float extra = part.Length > 4
+                    ? float.Parse(part[4], System.Globalization.CultureInfo.InvariantCulture)
+                    : 0f;
+                return new Vector4(x, y, z, extra);
+            }
+            return Vector4.zero;
+        }
+
+        static void PrepareUrinaryModels()
+        {
+            string[] names = {
+                "KidneyLeft", "KidneyRight", "Bladder", "UreterLeft", "UreterRight",
+                "Aorta", "VenaCava", "RenalArteryLeft", "RenalArteryRight",
+                "RenalVeinLeft", "RenalVeinRight", "Urethra",
+                "Afferent", "Efferent", "Tubule", "Glomerulus"
+            };
+            for (int i = 0; i < names.Length; i++)
+            {
+                ModelImporter importer = AssetImporter.GetAtPath(UrinaryDir + names[i] + ".obj") as ModelImporter;
+                if (importer == null)
+                    continue;
+                importer.materialImportMode = ModelImporterMaterialImportMode.None;
+                importer.importNormals = ModelImporterNormals.Calculate;
+                importer.importTangents = ModelImporterTangents.None;
+                importer.importCameras = false;
+                importer.importLights = false;
+                importer.meshCompression = ModelImporterMeshCompression.Off;
+                importer.indexFormat = ModelImporterIndexFormat.UInt16;
+                importer.SaveAndReimport();
+            }
+        }
+
+        static Material UrinaryTissue(string fileName, Color color, float gloss)
+        {
+            string assetPath = UrinaryMaterialDir + fileName;
             Material material = AssetDatabase.LoadAssetAtPath<Material>(assetPath);
             if (material == null)
             {
