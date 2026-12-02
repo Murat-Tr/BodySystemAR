@@ -117,3 +117,15 @@ Atıf:
 Atıf:
 
 “Whole-body arteries, veins, skin and heart chambers adapted from MedMigrant body-art.glb, body-ven.glb, body-skin.glb and body-org-m.glb (CC BY-SA 4.0). Vessel courses and skin are based on Z-Anatomy by Gauthier Kervyn (CC BY-SA 4.0) and BodyParts3D by The Database Center for Life Science / Kousaku Okubo (CC BY-SA 2.1 Japan). The magnified artery, vein with valves and capillary bed are original schematic teaching meshes.”
+
+## Kanın bileşenleri
+
+- Hedef: `bodyr2_107_bloodcomponents` (genişlik 0.158 m). Veritabanı dosyaları değiştirilmedi.
+- Bu sayfadaki tüp, plazma, alyuvar, akyuvar, çekirdek, trombosit, damar kesiti ve mikroorganizma örgüleri bu ders için çizilmiş büyütülmüş şematik öğretim modelleridir. Histolojik ölçekte değildir ve taranmış bir doku modeli değildir.
+- Alyuvar bikonkav disktir. Akyuvar, içindeki loplu çekirdeği görünsün diye yarı saydamdır. Trombositler alyuvardan küçük ve kenarları düzensizdir.
+- Damar hasarı temiz bir duvar açıklığı olarak gösterilir; kanama veya yara görüntüsü yoktur. Mikroorganizma dikenli veya korkutucu bir model değildir.
+- 95, 104, 105, 121, 122 ve 132. sayfa sahnelerine ve örgü dosyalarına dokunulmadı.
+
+Atıf:
+
+“The blood-sample tube, plasma, red cells, white cell, nucleus, platelets, vessel sections and microorganism on page 107 are original enlarged schematic teaching meshes, not scanned tissue and not to histological scale.”

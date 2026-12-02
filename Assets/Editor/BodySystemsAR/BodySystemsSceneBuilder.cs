@@ -106,11 +106,14 @@ namespace BodySystemsAR.EditorTools
                 bool exchanged = RefreshLungStructureModel();
                 bool filtered = RefreshUrinaryModel();
                 bool vessels = RefreshVesselModel();
-                if (repaired || refreshed || digested || breathed || exchanged || filtered || vessels)
+                bool blood = RefreshBloodModel();
+                if (repaired || refreshed || digested || breathed || exchanged || filtered || vessels || blood)
                 {
                     EditorSceneManager.MarkSceneDirty(scene);
                     EditorSceneManager.SaveScene(scene);
-                    Debug.Log(vessels
+                    Debug.Log(blood
+                        ? "BodySystemsAR blood components added."
+                        : vessels
                         ? "BodySystemsAR vessel model added."
                         : filtered
                         ? "BodySystemsAR urinary model added."
@@ -187,6 +190,8 @@ namespace BodySystemsAR.EditorTools
                 contentProperty.objectReferenceValue = content.transform;
             trackerObject.ApplyModifiedPropertiesWithoutUndo();
 
+            if (def.Name == "bodyr2_107_bloodcomponents")
+                BuildBlood(content.transform, log);
             if (def.Name == "body_104_bloodvessels")
                 BuildVessels(content.transform, log);
             if (def.Name == "body_105_circulation")
@@ -1568,6 +1573,230 @@ namespace BodySystemsAR.EditorTools
             Material material = new Material(shader);
             material.color = color;
             AssetDatabase.CreateAsset(material, assetPath);
+            return material;
+        }
+
+        const string BloodDir = "Assets/Models/Blood/";
+        const string BloodMaterialDir = "Assets/Materials/Blood/";
+
+        public static bool RefreshBloodModel()
+        {
+            GameObject content = GameObject.Find("bodyr2_107_bloodcomponents/ARContent");
+            if (content == null)
+                return false;
+            bool assetsReady = AssetDatabase.LoadAssetAtPath<GameObject>(BloodDir + "TubeGlass.obj") != null
+                && AssetDatabase.LoadAssetAtPath<GameObject>(BloodDir + "RedCell.obj") != null
+                && AssetDatabase.LoadAssetAtPath<GameObject>(BloodDir + "WhiteCell.obj") != null
+                && AssetDatabase.LoadAssetAtPath<GameObject>(BloodDir + "Platelet.obj") != null
+                && AssetDatabase.LoadAssetAtPath<GameObject>(BloodDir + "Vessel.obj") != null;
+            Transform model = content.transform.Find("Model");
+            bool current = model != null
+                && model.Find("Tube/Glass") != null
+                && model.Find("Tube/Plasma") != null
+                && model.Find("Oxygen/Vessel") != null
+                && model.Find("Defense/WhiteCell/Nucleus") != null
+                && model.Find("Repair/VesselNotch") != null
+                && model.Find("Transport/PlasmaVolume") != null
+                && model.GetComponent<BloodComponentsFlow>() != null;
+            if (!assetsReady || current)
+                return false;
+            if (model != null)
+                UnityEngine.Object.DestroyImmediate(model.gameObject);
+            BuildBlood(content.transform, new StringBuilder());
+            return true;
+        }
+
+        static void BuildBlood(Transform content, StringBuilder log)
+        {
+            if (!AssetDatabase.IsValidFolder("Assets/Materials/Blood"))
+            {
+                if (!AssetDatabase.IsValidFolder("Assets/Materials"))
+                    AssetDatabase.CreateFolder("Assets", "Materials");
+                AssetDatabase.CreateFolder("Assets/Materials", "Blood");
+            }
+
+            PrepareBloodModels();
+            Material glass = BloodMat("Glass.mat", new Color(0.9f, 0.95f, 0.97f, 0.16f), 0.2f, true);
+            glass.renderQueue = 3020;
+            Material plasma = BloodMat("Plasma.mat", new Color(1f, 0.72f, 0.12f, 1f), 0.18f, false);
+            plasma.EnableKeyword("_EMISSION");
+            plasma.SetColor("_EmissionColor", new Color(0.35f, 0.2f, 0.02f));
+            Material buffy = BloodMat("Buffy.mat", new Color(0.98f, 0.94f, 0.86f, 0.96f), 0.08f, true);
+            Material redLayer = BloodMat("RedLayer.mat", new Color(0.62f, 0.07f, 0.09f, 1f), 0.12f, false);
+            redLayer.EnableKeyword("_EMISSION");
+            redLayer.SetColor("_EmissionColor", new Color(0.18f, 0.02f, 0.02f));
+            Material redCell = BloodMat("RedCell.mat", new Color(0.76f, 0.1f, 0.12f, 1f), 0.22f, false);
+            redCell.EnableKeyword("_EMISSION");
+            redCell.SetColor("_EmissionColor", new Color(0.28f, 0.03f, 0.03f));
+            Material whiteCell = BloodMat("WhiteCell.mat", new Color(0.98f, 0.9f, 0.82f, 0.78f), 0.14f, true);
+            whiteCell.SetInt("_Cull", (int)CullMode.Off);
+            Material nucleus = BloodMat("Nucleus.mat", new Color(0.4f, 0.22f, 0.58f, 1f), 0.16f, false);
+            Material platelet = BloodMat("Platelet.mat", new Color(0.94f, 0.76f, 0.38f, 1f), 0.14f, false);
+            Material microbe = BloodMat("Microbe.mat", new Color(0.25f, 0.58f, 0.54f, 1f), 0.18f, false);
+            Material vessel = BloodMat("Vessel.mat", new Color(0.96f, 0.78f, 0.76f, 0.34f), 0.1f, true);
+            vessel.SetInt("_Cull", (int)CullMode.Off);
+            Material plug = BloodMat("Plug.mat", new Color(0.94f, 0.74f, 0.66f, 0.92f), 0.1f, true);
+            Material oxygen = BloodMat("Oxygen.mat", new Color(0.42f, 0.78f, 0.96f, 1f), 0.2f, false);
+            oxygen.EnableKeyword("_EMISSION");
+            oxygen.SetColor("_EmissionColor", new Color(0.18f, 0.36f, 0.48f));
+            Material nutrient = BloodMat("Nutrient.mat", new Color(0.95f, 0.55f, 0.18f, 1f), 0.2f, false);
+            nutrient.EnableKeyword("_EMISSION");
+            nutrient.SetColor("_EmissionColor", new Color(0.32f, 0.16f, 0.04f));
+            Material waste = BloodMat("Waste.mat", new Color(0.46f, 0.56f, 0.4f, 1f), 0.12f, false);
+            Material plasmaVolume = BloodMat("PlasmaVolume.mat", new Color(1f, 0.74f, 0.16f, 0.62f), 0.12f, true);
+            plasmaVolume.SetInt("_Cull", (int)CullMode.Off);
+            plasmaVolume.EnableKeyword("_EMISSION");
+            plasmaVolume.SetColor("_EmissionColor", new Color(0.4f, 0.26f, 0.04f));
+
+            GameObject model = new GameObject("Model");
+            model.transform.SetParent(content, false);
+            GameObject tube = new GameObject("Tube");
+            tube.transform.SetParent(model.transform, false);
+            PlaceBlood(tube.transform, "TubeGlass", "Glass", glass, Vector3.zero, Quaternion.identity, Vector3.one);
+            PlaceBlood(tube.transform, "RedFill", "Red", redLayer, Vector3.zero, Quaternion.identity, Vector3.one);
+            PlaceBlood(tube.transform, "BuffyFill", "Buffy", buffy, Vector3.zero, Quaternion.identity, Vector3.one);
+            PlaceBlood(tube.transform, "PlasmaFill", "Plasma", plasma, Vector3.zero, Quaternion.identity, Vector3.one);
+            PlaceSampleCells(tube.transform, redCell, whiteCell, nucleus, platelet);
+
+            GameObject oxygenScene = new GameObject("Oxygen");
+            oxygenScene.transform.SetParent(model.transform, false);
+            PlaceBlood(oxygenScene.transform, "Vessel", "Vessel", vessel, Vector3.zero, Quaternion.identity, Vector3.one);
+            PlaceBlood(oxygenScene.transform, "RedCell", "CellTemplate", redCell, Vector3.zero, Quaternion.identity, Vector3.one * 0.02f);
+            PlaceBlood(oxygenScene.transform, "Molecule", "DotTemplate", oxygen, Vector3.zero, Quaternion.identity, Vector3.one * 0.007f);
+
+            GameObject defense = new GameObject("Defense");
+            defense.transform.SetParent(model.transform, false);
+            GameObject white = PlaceBlood(defense.transform, "WhiteCell", "WhiteCell", whiteCell, Vector3.zero, Quaternion.identity, Vector3.one * 0.056f);
+            PlaceBlood(white.transform, "Nucleus", "Nucleus", nucleus, Vector3.zero, Quaternion.identity, Vector3.one);
+            PlaceBlood(defense.transform, "Microbe", "Microbe", microbe, new Vector3(0.058f, 0.004f, 0.012f), Quaternion.identity, Vector3.one * 0.028f);
+
+            GameObject repair = new GameObject("Repair");
+            repair.transform.SetParent(model.transform, false);
+            PlaceBlood(repair.transform, "VesselNotch", "VesselNotch", vessel, Vector3.zero, Quaternion.identity, Vector3.one);
+            PlaceBlood(repair.transform, "Plug", "Plug", plug, new Vector3(0f, 0.024f, 0f), Quaternion.identity, Vector3.zero);
+            PlaceBlood(repair.transform, "Platelet", "PlateletTemplate", platelet, Vector3.zero, Quaternion.identity, Vector3.one * 0.012f);
+
+            GameObject transport = new GameObject("Transport");
+            transport.transform.SetParent(model.transform, false);
+            PlaceBlood(transport.transform, "Vessel", "Vessel", vessel, Vector3.zero, Quaternion.identity, Vector3.one);
+            PlaceBlood(transport.transform, "PlasmaVolume", "PlasmaVolume", plasmaVolume, Vector3.zero, Quaternion.identity, Vector3.one);
+            PlaceBlood(transport.transform, "Molecule", "NutrientTemplate", nutrient, Vector3.zero, Quaternion.identity, Vector3.one * 0.0065f);
+            PlaceBlood(transport.transform, "Waste", "WasteTemplate", waste, Vector3.zero, Quaternion.identity, Vector3.one * 0.006f);
+
+            oxygenScene.SetActive(false);
+            defense.SetActive(false);
+            repair.SetActive(false);
+            transport.SetActive(false);
+            oxygenScene.transform.Find("CellTemplate").gameObject.SetActive(false);
+            oxygenScene.transform.Find("DotTemplate").gameObject.SetActive(false);
+            repair.transform.Find("PlateletTemplate").gameObject.SetActive(false);
+            transport.transform.Find("NutrientTemplate").gameObject.SetActive(false);
+            transport.transform.Find("WasteTemplate").gameObject.SetActive(false);
+            oxygenScene.SetActive(true);
+            defense.SetActive(true);
+            repair.SetActive(true);
+            transport.SetActive(true);
+            oxygenScene.transform.localScale = Vector3.zero;
+            defense.transform.localScale = Vector3.zero;
+            repair.transform.localScale = Vector3.zero;
+            transport.transform.localScale = Vector3.zero;
+
+            model.AddComponent<BloodComponentsFlow>();
+            LiftAbovePage(model.transform, 0.012f);
+            log.AppendLine("blood components " + model.transform.localPosition.y.ToString("0.000", System.Globalization.CultureInfo.InvariantCulture));
+        }
+
+        static void PlaceSampleCells(Transform tube, Material redCell, Material whiteCell, Material nucleus, Material platelet)
+        {
+            Vector3[] reds =
+            {
+                new Vector3(-0.008f, 0.041f, 0.006f),
+                new Vector3(0.006f, 0.040f, 0.008f),
+                new Vector3(0.0f, 0.042f, -0.006f),
+                new Vector3(-0.012f, 0.039f, -0.004f),
+                new Vector3(0.012f, 0.041f, -0.002f)
+            };
+            for (int i = 0; i < reds.Length; i++)
+                PlaceBlood(tube, "RedCell", "SampleRed" + i, redCell, reds[i], Quaternion.Euler(72f, i * 28f, 0f), Vector3.one * 0.013f);
+            GameObject sampleWhite = PlaceBlood(tube, "WhiteCell", "SampleWhite", whiteCell, new Vector3(0.004f, 0.048f, 0.004f), Quaternion.identity, Vector3.one * 0.016f);
+            PlaceBlood(sampleWhite.transform, "Nucleus", "Nucleus", nucleus, Vector3.zero, Quaternion.identity, Vector3.one);
+            PlaceBlood(tube, "Platelet", "SamplePlatelet0", platelet, new Vector3(-0.01f, 0.049f, 0.006f), Quaternion.Euler(70f, 10f, 20f), Vector3.one * 0.008f);
+            PlaceBlood(tube, "Platelet", "SamplePlatelet1", platelet, new Vector3(0.012f, 0.048f, -0.004f), Quaternion.Euler(60f, 40f, 10f), Vector3.one * 0.007f);
+        }
+
+        static GameObject PlaceBlood(Transform parent, string assetName, string objectName, Material material, Vector3 position, Quaternion rotation, Vector3 scale)
+        {
+            GameObject asset = AssetDatabase.LoadAssetAtPath<GameObject>(BloodDir + assetName + ".obj");
+            if (asset == null)
+            {
+                Debug.LogError("Missing blood mesh " + assetName);
+                return new GameObject(objectName);
+            }
+            GameObject instance = UnityEngine.Object.Instantiate(asset, parent);
+            instance.name = objectName;
+            instance.transform.localPosition = position;
+            instance.transform.localRotation = rotation;
+            instance.transform.localScale = scale;
+            foreach (Renderer renderer in instance.GetComponentsInChildren<Renderer>())
+            {
+                renderer.sharedMaterial = material;
+                renderer.shadowCastingMode = ShadowCastingMode.Off;
+                renderer.receiveShadows = false;
+            }
+            return instance;
+        }
+
+        static void PrepareBloodModels()
+        {
+            string[] names =
+            {
+                "TubeGlass", "RedFill", "BuffyFill", "PlasmaFill", "RedCell", "WhiteCell", "Nucleus",
+                "Platelet", "Microbe", "Vessel", "VesselNotch", "Plug", "Molecule", "Waste", "PlasmaVolume"
+            };
+            for (int i = 0; i < names.Length; i++)
+            {
+                ModelImporter importer = AssetImporter.GetAtPath(BloodDir + names[i] + ".obj") as ModelImporter;
+                if (importer == null)
+                    continue;
+                importer.materialImportMode = ModelImporterMaterialImportMode.None;
+                importer.importNormals = ModelImporterNormals.Calculate;
+                importer.normalCalculationMode = ModelImporterNormalCalculationMode.AreaAndAngleWeighted;
+                importer.normalSmoothingAngle = 70f;
+                importer.importTangents = ModelImporterTangents.None;
+                importer.importCameras = false;
+                importer.importLights = false;
+                importer.meshCompression = ModelImporterMeshCompression.Off;
+                importer.indexFormat = ModelImporterIndexFormat.UInt16;
+                importer.SaveAndReimport();
+            }
+        }
+
+        static Material BloodMat(string fileName, Color color, float gloss, bool transparent)
+        {
+            string assetPath = BloodMaterialDir + fileName;
+            Material material = AssetDatabase.LoadAssetAtPath<Material>(assetPath);
+            if (material == null)
+            {
+                material = new Material(Shader.Find("Standard"));
+                AssetDatabase.CreateAsset(material, assetPath);
+            }
+            material.color = color;
+            material.SetFloat("_Glossiness", gloss);
+            material.SetFloat("_Metallic", 0f);
+            material.SetFloat("_SpecularHighlights", 0f);
+            material.SetFloat("_GlossyReflections", 0f);
+            if (transparent)
+                SetTransparent(material);
+            else
+            {
+                material.SetFloat("_Mode", 0f);
+                material.SetInt("_SrcBlend", (int)BlendMode.One);
+                material.SetInt("_DstBlend", (int)BlendMode.Zero);
+                material.SetInt("_ZWrite", 1);
+                material.DisableKeyword("_ALPHABLEND_ON");
+                material.renderQueue = -1;
+            }
+            EditorUtility.SetDirty(material);
             return material;
         }
     }
