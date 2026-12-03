@@ -38,7 +38,11 @@ namespace BodySystemsAR
             }
 
             if (content != null)
+            {
+                if (content.GetComponent<ArContentFit>() == null)
+                    content.gameObject.AddComponent<ArContentFit>();
                 content.gameObject.SetActive(false);
+            }
             shown = false;
         }
 

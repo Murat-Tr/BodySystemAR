@@ -28,6 +28,8 @@ namespace BodySystemsAR
             VuforiaApplication.Instance.OnVuforiaStarted += OnStarted;
             VuforiaApplication.Instance.OnVuforiaPaused -= OnPaused;
             VuforiaApplication.Instance.OnVuforiaPaused += OnPaused;
+            ApplyOrientation();
+            EnsureWatch();
         }
 
         static void OnStarted()
@@ -37,6 +39,7 @@ namespace BodySystemsAR
                 behaviour.SetWorldCenter(WorldCenterMode.FIRST_TARGET, null);
             StopDevicePose();
             ApplySupportedCameraSettings();
+            ApplyOrientation();
         }
 
         static void StopDevicePose()
@@ -107,6 +110,59 @@ namespace BodySystemsAR
             }
 
             return camera.CameraMode.ToString();
+        }
+
+        /// <summary>
+        /// Portrait, landscape left and landscape right follow the phone sensor.
+        /// Upside-down stays off. This does not restart Vuforia.
+        /// </summary>
+        public static void ApplyOrientation()
+        {
+            if (Application.platform != RuntimePlatform.Android)
+                return;
+            Screen.autorotateToPortrait = true;
+            Screen.autorotateToPortraitUpsideDown = false;
+            Screen.autorotateToLandscapeLeft = true;
+            Screen.autorotateToLandscapeRight = true;
+            Screen.orientation = ScreenOrientation.AutoRotation;
+        }
+
+        static void EnsureWatch()
+        {
+            ArOrientationWatch[] existing = Object.FindObjectsByType<ArOrientationWatch>(
+                FindObjectsInactive.Include, FindObjectsSortMode.None);
+            if (existing.Length > 0)
+                return;
+            GameObject watcher = new GameObject("ArOrientationWatch");
+            watcher.hideFlags = HideFlags.HideAndDontSave;
+            Object.DontDestroyOnLoad(watcher);
+            watcher.AddComponent<ArOrientationWatch>();
+        }
+
+        /// <summary>
+        /// Keeps the AR camera's aspect matched to the new screen so the
+        /// Vuforia video background is not stretched after a rotation.
+        /// </summary>
+        public static void OnScreenSizeChanged()
+        {
+            ApplyOrientation();
+            VuforiaBehaviour behaviour = VuforiaBehaviour.Instance;
+            Camera camera = behaviour != null ? behaviour.GetComponent<Camera>() : Camera.main;
+            if (camera != null)
+                camera.ResetAspect();
+
+            string rect = "unavailable";
+            if (behaviour != null && behaviour.CameraDevice != null)
+            {
+                Rect view = behaviour.CameraDevice.GetVideoBackgroundRectInViewPort();
+                rect = view.x.ToString("0.00") + "," + view.y.ToString("0.00") + ","
+                    + view.width.ToString("0.00") + "," + view.height.ToString("0.00");
+            }
+
+            ArSessionProbe.Note(
+                "screen " + Screen.orientation
+                + " " + Screen.width.ToString() + "x" + Screen.height.ToString()
+                + " video_rect=" + rect);
         }
     }
 }

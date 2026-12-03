@@ -71,6 +71,8 @@ namespace BodySystemsAR.EditorTools
                 report.Append(" motion_hint=").Append(motion);
                 report.Append(" tracking=").Append(optimization);
                 report.Append(" distance_50cm=").Append(width > 0f && width < 0.08f ? "weak_small_target" : "size_ok");
+                if (hasModel)
+                    AppendRestBounds(report, content.transform, model, image);
                 report.Append('\n');
             }
 
@@ -124,6 +126,67 @@ namespace BodySystemsAR.EditorTools
             string text = report.ToString();
             Debug.Log("BodySystemsAR tracking audit\n" + text);
             return text;
+        }
+
+        static void AppendRestBounds(StringBuilder report, Transform page, Transform model, ImageTargetBehaviour image)
+        {
+            bool any = false;
+            Vector3 min = Vector3.zero;
+            Vector3 max = Vector3.zero;
+            MeshFilter[] filters = model.GetComponentsInChildren<MeshFilter>(true);
+            for (int i = 0; i < filters.Length; i++)
+            {
+                Mesh mesh = filters[i].sharedMesh;
+                if (mesh == null)
+                    continue;
+                Encapsulate(page, filters[i].transform, mesh.bounds, ref any, ref min, ref max);
+            }
+
+            if (!any)
+            {
+                report.Append(" rest_bounds=none");
+                return;
+            }
+
+            Vector3 size = max - min;
+            Vector3 center = (min + max) * 0.5f;
+            float pageWidth = image != null ? image.GetSize().x : 0f;
+            float pageHeight = image != null ? image.GetSize().y : 0f;
+            bool wide = pageWidth > 0f && size.x > pageWidth * 1.5f;
+            bool tall = pageHeight > 0f && size.y > pageHeight * 1.5f;
+            report.Append(" rest_m=")
+                .Append(size.x.ToString("0.000", CultureInfo.InvariantCulture)).Append("x")
+                .Append(size.y.ToString("0.000", CultureInfo.InvariantCulture)).Append("x")
+                .Append(size.z.ToString("0.000", CultureInfo.InvariantCulture));
+            report.Append(" rest_center=")
+                .Append(center.x.ToString("0.000", CultureInfo.InvariantCulture)).Append(",")
+                .Append(center.y.ToString("0.000", CultureInfo.InvariantCulture)).Append(",")
+                .Append(center.z.ToString("0.000", CultureInfo.InvariantCulture));
+            report.Append(" rest_vs_page=").Append(wide || tall ? "larger_than_page" : "within_page");
+        }
+
+        static void Encapsulate(Transform page, Transform meshTransform, Bounds meshBounds, ref bool any, ref Vector3 min, ref Vector3 max)
+        {
+            Vector3 center = meshBounds.center;
+            Vector3 extents = meshBounds.extents;
+            for (int corner = 0; corner < 8; corner++)
+            {
+                Vector3 localMesh = center + new Vector3(
+                    (corner & 1) == 0 ? -extents.x : extents.x,
+                    (corner & 2) == 0 ? -extents.y : extents.y,
+                    (corner & 4) == 0 ? -extents.z : extents.z);
+                Vector3 onPage = page.InverseTransformPoint(meshTransform.TransformPoint(localMesh));
+                if (!any)
+                {
+                    min = max = onPage;
+                    any = true;
+                }
+                else
+                {
+                    min = Vector3.Min(min, onPage);
+                    max = Vector3.Max(max, onPage);
+                }
+            }
         }
     }
 }
