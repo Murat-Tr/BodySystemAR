@@ -168,13 +168,13 @@ namespace BodySystemsAR
             if (gallbladder != null)
                 gallbladder.localScale = Vector3.one * (1f + 0.08f * store);
 
-            PlaceAlong(bileStore, "store", time, 3.2f, store > 0.35f, 0.0028f, false, new Vector3(0f, 0f, 0.0004f));
-            PlaceAlong(bileFlow, "release", time, 3.4f, release > 0.35f, 0.0028f, true, new Vector3(0f, 0f, 0.0004f));
-            PlaceAlong(juice, "juice", time, 3.6f, pancreatic > 0.35f, 0.0026f, true, new Vector3(0f, 0f, 0.0005f));
+            PlaceAlong(bileStore, "store", time, 3.2f, store > 0.35f, 0.0034f, false, new Vector3(0f, 0f, 0.0004f));
+            PlaceAlong(bileFlow, "release", time, 3.4f, release > 0.35f, 0.0034f, true, new Vector3(0f, 0f, 0.0004f));
+            PlaceAlong(juice, "juice", time, 3.6f, pancreatic > 0.35f, 0.0032f, true, new Vector3(0f, 0f, 0.0005f));
             bool enzymes = pancreatic > 0.45f;
-            PlaceAlong(carb, "enzyme", time, 3.2f, enzymes, 0.0028f, false, new Vector3(0.0016f, 0.0004f, 0.002f));
-            PlaceAlong(protein, "enzyme", time + 0.4f, 3.4f, enzymes, 0.0028f, false, new Vector3(0f, 0.0014f, 0.0022f));
-            PlaceAlong(lipase, "enzyme", time + 0.8f, 3.0f, enzymes, 0.0028f, false, new Vector3(-0.0016f, -0.0004f, 0.002f));
+            PlaceAlong(carb, "enzyme", time, 3.2f, enzymes, 0.0034f, false, new Vector3(0.0016f, 0.0004f, 0.002f));
+            PlaceAlong(protein, "enzyme", time + 0.4f, 3.4f, enzymes, 0.0034f, false, new Vector3(0f, 0.0014f, 0.0022f));
+            PlaceAlong(lipase, "enzyme", time + 0.8f, 3.0f, enzymes, 0.0034f, false, new Vector3(-0.0016f, -0.0004f, 0.002f));
             PlaceFood(enzymes, pancreatic);
 
             ApplyFat(fat);

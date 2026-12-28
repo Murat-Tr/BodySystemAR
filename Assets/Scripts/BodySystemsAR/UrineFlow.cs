@@ -99,20 +99,20 @@ namespace BodySystemsAR
             if (reabsorbMaterial == null)
                 reabsorbMaterial = Solid(new Color(0.42f, 0.8f, 0.58f));
             if (sphere == null)
-                sphere = UvSphere(8, 12);
+                sphere = UvSphere(12, 16);
 
             ClearMotion(overview, "FlowMotion");
             ClearMotion(section, "FlowMotion");
             overviewMotion = CreateMotion(overview, "FlowMotion");
             sectionMotion = CreateMotion(section, "FlowMotion");
 
-            bloodLeft = MakeGroup(overviewMotion, "BloodL", 5, sphere, 0.009f, bloodMaterial);
-            bloodRight = MakeGroup(overviewMotion, "BloodR", 5, sphere, 0.009f, bloodMaterial);
-            venousLeft = MakeGroup(overviewMotion, "VenousL", 5, sphere, 0.009f, venousMaterial);
-            venousRight = MakeGroup(overviewMotion, "VenousR", 5, sphere, 0.009f, venousMaterial);
-            urineLeft = MakeGroup(overviewMotion, "UrineL", 4, sphere, 0.008f, urineMaterial);
-            urineRight = MakeGroup(overviewMotion, "UrineR", 4, sphere, 0.008f, urineMaterial);
-            urethraDrops = MakeGroup(overviewMotion, "Urethra", 3, sphere, 0.008f, urineMaterial);
+            bloodLeft = MakeGroup(overviewMotion, "BloodL", 6, sphere, 0.009f, bloodMaterial);
+            bloodRight = MakeGroup(overviewMotion, "BloodR", 6, sphere, 0.009f, bloodMaterial);
+            venousLeft = MakeGroup(overviewMotion, "VenousL", 6, sphere, 0.009f, venousMaterial);
+            venousRight = MakeGroup(overviewMotion, "VenousR", 6, sphere, 0.009f, venousMaterial);
+            urineLeft = MakeGroup(overviewMotion, "UrineL", 5, sphere, 0.008f, urineMaterial);
+            urineRight = MakeGroup(overviewMotion, "UrineR", 5, sphere, 0.008f, urineMaterial);
+            urethraDrops = MakeGroup(overviewMotion, "Urethra", 4, sphere, 0.008f, urineMaterial);
             nephronBlood = MakeGroup(sectionMotion, "NephronBlood", 6, sphere, 0.0065f, bloodMaterial);
             filtrate = MakeGroup(sectionMotion, "Filtrate", 4, sphere, 0.0055f, urineMaterial);
             reabsorbed = MakeGroup(sectionMotion, "Reabsorb", 4, sphere, 0.005f, reabsorbMaterial);
@@ -214,16 +214,16 @@ namespace BodySystemsAR
             }
 
             bool showBlood = time >= 5f && time < 12f && zoom < 0.82f;
-            PlaceGroup(bloodLeft, paths["blood_in_l"], time, 4.6f, showBlood, 0.014f, 0.016f);
-            PlaceGroup(bloodRight, paths["blood_in_r"], time, 4.6f, showBlood, 0.014f, 0.016f);
-            PlaceGroup(venousLeft, paths["blood_out_l"], time + 0.6f, 4.8f, showBlood, 0.014f, 0.016f);
-            PlaceGroup(venousRight, paths["blood_out_r"], time + 0.6f, 4.8f, showBlood, 0.014f, 0.016f);
+            PlaceGroup(bloodLeft, paths["blood_in_l"], time, 4.6f, showBlood, 0.016f, 0.016f);
+            PlaceGroup(bloodRight, paths["blood_in_r"], time, 4.6f, showBlood, 0.016f, 0.016f);
+            PlaceGroup(venousLeft, paths["blood_out_l"], time + 0.6f, 4.8f, showBlood, 0.016f, 0.016f);
+            PlaceGroup(venousRight, paths["blood_out_r"], time + 0.6f, 4.8f, showBlood, 0.016f, 0.016f);
 
             bool showUrine = time >= 17f;
-            PlaceGroup(urineLeft, paths["urine_l"], time - 17f, 5.5f, showUrine, 0.011f, 0.007f);
-            PlaceGroup(urineRight, paths["urine_r"], time - 17f, 5.5f, showUrine, 0.011f, 0.007f);
+            PlaceGroup(urineLeft, paths["urine_l"], time - 17f, 5.5f, showUrine, 0.013f, 0.007f);
+            PlaceGroup(urineRight, paths["urine_r"], time - 17f, 5.5f, showUrine, 0.013f, 0.007f);
             bool showOutlet = time >= 23f;
-            PlaceGroup(urethraDrops, paths["urethra"], time - 23f, 3.4f, showOutlet, 0.011f, 0.006f);
+            PlaceGroup(urethraDrops, paths["urethra"], time - 23f, 3.4f, showOutlet, 0.013f, 0.006f);
 
             bool showNephron = zoom > 0.55f;
             PlaceGroup(nephronBlood, paths["nephron_blood"], time, 3.8f, showNephron, 0.0065f, 0.004f);
@@ -248,8 +248,9 @@ namespace BodySystemsAR
             for (int i = 0; i < group.Length; i++)
             {
                 float phase = Mathf.Repeat(time / duration + i / (float)group.Length, 1f);
+                float pulse = 1f + 0.08f * Mathf.Sin(phase * Mathf.PI * 2f + i);
                 group[i].localPosition = Sample(path, phase) + new Vector3(0f, 0f, forward);
-                group[i].localScale = visible ? Vector3.one * size : Vector3.zero;
+                group[i].localScale = visible ? Vector3.one * (size * pulse) : Vector3.zero;
             }
         }
 

@@ -308,7 +308,7 @@ namespace BodySystemsAR
             overview.localPosition = anchorShift;
             if (heart != null)
             {
-                float beat = arterial > 0.2f ? 1f + 0.04f * Mathf.Sin(time * 7.2f) : 1f;
+                float beat = arterial > 0.2f ? 1f + 0.055f * Mathf.Sin(time * 7.2f) : 1f;
                 heart.localScale = Vector3.one * beat;
             }
 

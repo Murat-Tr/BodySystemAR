@@ -157,8 +157,8 @@ namespace BodySystemsAR
 
             if (mouth != null && chew > 0.2f)
             {
-                float bite = 1f - 0.08f * Mathf.Max(0f, Mathf.Sin(time * 7f));
-                mouth.localScale = new Vector3(0.62f, 0.62f * bite, 0.62f);
+                float bite = 1f - 0.1f * Mathf.Max(0f, Mathf.Sin(time * 7.4f));
+                mouth.localScale = new Vector3(0.62f, 0.62f * bite, 0.62f * (1f + 0.03f * Mathf.Sin(time * 7.4f)));
             }
             else if (mouth != null)
                 mouth.localScale = Vector3.one * 0.62f;
@@ -195,7 +195,7 @@ namespace BodySystemsAR
                     : Vector3.Lerp(mouthPoint, stomachPoint, (along - 0.45f) / 0.55f);
                 bites[i].gameObject.SetActive(visible);
                 bites[i].localPosition = position;
-                bites[i].localScale = Vector3.one * 0.006f;
+                bites[i].localScale = Vector3.one * 0.0074f;
             }
         }
 

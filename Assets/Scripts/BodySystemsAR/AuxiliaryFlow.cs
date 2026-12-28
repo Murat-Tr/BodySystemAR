@@ -134,15 +134,15 @@ namespace BodySystemsAR
             }
 
             bool showSkin = skinZoom > 0.35f;
-            PlaceAlong(drops, "sweat", time, 3.6f, showSkin, 0.009f, true, 0.004f);
-            PlaceAlong(salt, "salt", time + 0.35f, 3.8f, showSkin, 0.0045f, true, 0.005f);
+            PlaceAlong(drops, "sweat", time, 3.6f, showSkin, 0.0105f, true, 0.004f);
+            PlaceAlong(salt, "salt", time + 0.35f, 3.8f, showSkin, 0.0052f, true, 0.005f);
             bool showLung = lungZoom > 0.35f;
-            PlaceAlong(exhale, "exhale", time, 2.8f, showLung, 0.012f, true, 0.022f);
-            PlaceAlong(vapor, "vapor", time + 0.4f, 3.0f, showLung, 0.010f, true, 0.020f);
+            PlaceAlong(exhale, "exhale", time, 2.8f, showLung, 0.014f, true, 0.022f);
+            PlaceAlong(vapor, "vapor", time + 0.4f, 3.0f, showLung, 0.012f, true, 0.020f);
             bool showColon = colonZoom > 0.35f;
             if (colonZoom > 0.2f)
                 colon.localScale *= 1f + 0.035f * Mathf.Sin(time * 5.5f);
-            PlaceAlong(food, "colon", time, 6.5f, showColon, 0.0042f, true, 0.004f);
+            PlaceAlong(food, "colon", time, 6.5f, showColon, 0.0052f, true, 0.004f);
         }
 
         void PlaceAlong(Transform[] group, string path, float time, float duration, bool visible, float size, bool fadeOut, float forward)
@@ -157,7 +157,7 @@ namespace BodySystemsAR
                     continue;
                 float along = Mathf.Repeat((time + i * duration / group.Length) / duration, 1f);
                 item.gameObject.SetActive(visible);
-                item.localPosition = Sample(path, along) + new Vector3(0f, 0f, forward);
+                item.localPosition = Sample(path, along) + ArFacePhone.TowardPhone(item.parent) * forward;
                 float scale = size;
                 if (fadeOut && along > 0.92f)
                     scale *= 1f - Smooth((along - 0.92f) / 0.08f);

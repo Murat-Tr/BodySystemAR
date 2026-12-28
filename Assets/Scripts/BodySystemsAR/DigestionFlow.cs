@@ -79,7 +79,7 @@ namespace BodySystemsAR
             if (nutrientMaterial == null)
                 nutrientMaterial = Solid(new Color(0.95f, 0.74f, 0.22f), 0.62f);
             if (sphere == null)
-                sphere = UvSphere(8, 12);
+                sphere = UvSphere(12, 16);
 
             Transform old = transform.Find("DigestiveMotion");
             if (old != null)
@@ -94,14 +94,14 @@ namespace BodySystemsAR
             root.transform.SetParent(transform, false);
             root.hideFlags = HideFlags.DontSave;
             motion = root.transform;
-            food = new Transform[2];
+            food = new Transform[3];
             for (int i = 0; i < food.Length; i++)
-                food[i] = MakeSphere("Food" + i, 0.0062f, foodMaterial);
-            wave = MakeSphere("Peristalsis", 0.009f, Solid(new Color(0.62f, 0.28f, 0.32f), 0.35f));
-            wave.GetComponent<MeshFilter>().sharedMesh = Torus(18, 12);
-            nutrients = new Transform[8];
+                food[i] = MakeSphere("Food" + i, 0.0074f, foodMaterial);
+            wave = MakeSphere("Peristalsis", 0.009f, Solid(new Color(0.72f, 0.32f, 0.36f), 0.42f));
+            wave.GetComponent<MeshFilter>().sharedMesh = Torus(22, 14);
+            nutrients = new Transform[10];
             for (int i = 0; i < nutrients.Length; i++)
-                nutrients[i] = MakeSphere("Nutrient" + i, 0.0025f, nutrientMaterial);
+                nutrients[i] = MakeSphere("Nutrient" + i, 0.0032f, nutrientMaterial);
             ready = true;
         }
 
@@ -161,25 +161,27 @@ namespace BodySystemsAR
         void Apply(float seconds)
         {
             float loop = Mathf.Repeat(seconds, LoopSeconds) / LoopSeconds;
+            Vector3 towardPhone = ArFacePhone.TowardPhone(transform);
             for (int i = 0; i < food.Length; i++)
             {
-                float travel = Mathf.Repeat(loop + i * 0.5f, 1f);
+                float travel = Mathf.Repeat(loop + i / (float)food.Length, 1f);
                 Vector3 position = Travel(travel, out string region, out float local);
                 if (region == "stomach" && stomach != null)
                 {
-                    float spin = seconds * 2.8f + i * 1.7f;
-                    position = stomach.localPosition + Vector3.forward * 0.013f;
+                    float spin = seconds * 2.4f + i * 2.1f;
+                    position = stomach.localPosition + towardPhone * 0.013f;
                     position += Vector3.right * Mathf.Cos(spin) * 0.009f;
                     position += Vector3.up * Mathf.Sin(spin) * 0.006f;
                 }
                 else
                 {
-                    float anterior = region == "mouth" ? 0.0022f : region == "esophagus" || region == "pharynx" ? 0.0035f : 0.0065f;
-                    position += Vector3.forward * anterior;
+                    float anterior = region == "mouth" ? 0.0028f : region == "esophagus" || region == "pharynx" ? 0.0042f : 0.0072f;
+                    position += towardPhone * anterior;
                 }
                 food[i].localPosition = position;
-                float radius = region == "mouth" ? 0.0046f : 0.0062f;
-                food[i].localScale = Vector3.one * radius;
+                float radius = region == "mouth" ? 0.0054f : 0.0074f;
+                float chew = region == "mouth" ? 1f + 0.08f * Mathf.Sin(seconds * 9f + i) : 1f;
+                food[i].localScale = new Vector3(radius * 1.15f * chew, radius * 0.82f, radius * chew);
             }
 
             PinchEsophagus(seconds, loop);
@@ -195,10 +197,10 @@ namespace BodySystemsAR
             float bolus = RegionLocal(loop, "esophagus");
             if (bolus >= 0f)
                 travel = bolus;
-            Vector3 position = TravelRegion("esophagus", travel) + Vector3.forward * 0.0015f;
+            Vector3 position = TravelRegion("esophagus", travel) + ArFacePhone.TowardPhone(transform) * 0.0022f;
             wave.localPosition = position;
-            float squeeze = 0.72f + 0.28f * (0.5f + 0.5f * Mathf.Sin(seconds * 8f));
-            wave.localScale = new Vector3(0.011f * squeeze, 0.0045f, 0.011f * squeeze);
+            float squeeze = 0.68f + 0.32f * (0.5f + 0.5f * Mathf.Sin(seconds * 7.2f));
+            wave.localScale = new Vector3(0.013f * squeeze, 0.0052f, 0.013f * squeeze);
         }
 
         void ChurnStomach(float seconds, float loop)
@@ -225,9 +227,10 @@ namespace BodySystemsAR
                 float phase = Mathf.Repeat(seconds * 0.42f + i * 0.125f, 1f);
                 float along = Mathf.Repeat(0.18f + i * 0.09f, 1f);
                 Vector3 origin = TravelRegion("small", along);
-                Vector3 position = Vector3.Lerp(origin, liver, phase * 0.72f) + Vector3.forward * 0.008f;
+                Vector3 position = Vector3.Lerp(origin, liver, phase * 0.72f) + ArFacePhone.TowardPhone(transform) * 0.009f;
                 nutrients[i].localPosition = position;
-                nutrients[i].localScale = Vector3.one * (0.0054f * (1f - phase));
+                float sparkle = 0.0062f * (1f - phase) * (0.85f + 0.15f * Mathf.Sin(seconds * 8f + i));
+                nutrients[i].localScale = Vector3.one * sparkle;
             }
         }
 

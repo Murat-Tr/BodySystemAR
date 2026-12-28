@@ -131,15 +131,15 @@ namespace BodySystemsAR
         static float PageFit(Bounds local, Vector2 page)
         {
             float limitX = Mathf.Max(page.x, 0.01f) * PageFactor;
-            float limitY = Mathf.Max(page.y, 0.01f) * PageFactor;
-            float limitZ = Mathf.Max(page.x, page.y) * DepthFactor;
+            float limitZ = Mathf.Max(page.y, 0.01f) * PageFactor;
+            float limitY = Mathf.Max(page.x, page.y) * DepthFactor;
             float factor = 1f;
             if (local.size.x > limitX)
                 factor = Mathf.Min(factor, limitX / local.size.x);
-            if (local.size.y > limitY)
-                factor = Mathf.Min(factor, limitY / local.size.y);
             if (local.size.z > limitZ)
                 factor = Mathf.Min(factor, limitZ / local.size.z);
+            if (local.size.y > limitY)
+                factor = Mathf.Min(factor, limitY / local.size.y);
             return factor;
         }
 

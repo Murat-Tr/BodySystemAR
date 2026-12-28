@@ -75,7 +75,7 @@ namespace BodySystemsAR
             if (airMaterial == null)
                 airMaterial = Solid(new Color(0.55f, 0.9f, 1f), 0.42f);
             if (sphere == null)
-                sphere = UvSphere(8, 12);
+                sphere = UvSphere(12, 16);
 
             Transform old = transform.Find("RespiratoryMotion");
             if (old != null)
@@ -90,9 +90,9 @@ namespace BodySystemsAR
             root.transform.SetParent(transform, false);
             root.hideFlags = HideFlags.DontSave;
             motion = root.transform;
-            air = new Transform[4];
+            air = new Transform[8];
             for (int i = 0; i < air.Length; i++)
-                air[i] = MakeSphere("Air" + i, 0.0054f, airMaterial);
+                air[i] = MakeSphere("Air" + i, 0.0072f, airMaterial);
             ready = true;
         }
 
@@ -149,7 +149,10 @@ namespace BodySystemsAR
 
         void Breathe(float shaped)
         {
-            Vector3 lungScale = Vector3.one * Mathf.Lerp(0.88f, 1.16f, shaped);
+            Vector3 lungScale = new Vector3(
+                Mathf.Lerp(0.9f, 1.14f, shaped),
+                Mathf.Lerp(0.94f, 1.1f, shaped),
+                Mathf.Lerp(0.9f, 1.16f, shaped));
             if (lungRight != null)
                 lungRight.localScale = lungScale;
             if (lungLeft != null)
@@ -161,27 +164,34 @@ namespace BodySystemsAR
                 diaphragmRest = diaphragm.localPosition;
                 restStored = true;
             }
-            diaphragm.localPosition = diaphragmRest + Vector3.down * (0.016f * shaped);
+            diaphragm.localPosition = diaphragmRest + Vector3.down * (0.02f * shaped);
             diaphragm.localScale = new Vector3(
-                Mathf.Lerp(0.97f, 1.07f, shaped),
-                Mathf.Lerp(1.08f, 0.6f, shaped),
-                Mathf.Lerp(0.97f, 1.07f, shaped));
+                Mathf.Lerp(0.96f, 1.1f, shaped),
+                Mathf.Lerp(1.1f, 0.52f, shaped),
+                Mathf.Lerp(0.96f, 1.1f, shaped));
         }
 
         void MoveAir(float travel)
         {
+            Vector3 towardPhone = ArFacePhone.TowardPhone(transform);
             for (int i = 0; i < air.Length; i++)
             {
                 bool useRight = i % 2 == 0;
-                float along = travel - (i / 2) * 0.3f;
-                if (along <= 0.02f)
+                float along = travel - (i / 2) * 0.16f;
+                if (along <= 0.02f || along >= 0.98f)
                 {
                     air[i].localScale = Vector3.zero;
                     continue;
                 }
-                Vector3 position = Sample(useRight ? right : left, along) + Vector3.forward * 0.0042f;
+                Vector3 position = Sample(useRight ? right : left, along) + towardPhone * 0.0055f;
                 air[i].localPosition = position;
-                air[i].localScale = Vector3.one * 0.0056f;
+                float fade = 1f;
+                if (along < 0.12f)
+                    fade = along / 0.12f;
+                else if (along > 0.86f)
+                    fade = (0.98f - along) / 0.12f;
+                float pulse = 0.0074f + 0.0012f * Mathf.Sin(along * 18f + i);
+                air[i].localScale = Vector3.one * (pulse * fade);
             }
         }
 

@@ -71,6 +71,10 @@ namespace BodySystemsAR.EditorTools
                 report.Append(" motion_hint=").Append(motion);
                 report.Append(" tracking=").Append(optimization);
                 report.Append(" distance_50cm=").Append(width > 0f && width < 0.08f ? "weak_small_target" : "size_ok");
+                Transform facing = content.transform.Find("ARContent");
+                bool facesPhone = facing != null && ArFacePhone.IsFacingPhone(facing);
+                report.Append(" upright=").Append(facesPhone ? "yes" : "no");
+                report.Append(" faces_phone=").Append(facesPhone ? "yes" : "no");
                 if (hasModel)
                     AppendRestBounds(report, content.transform, model, image);
                 report.Append('\n');
@@ -90,21 +94,24 @@ namespace BodySystemsAR.EditorTools
                 Transform secondContent = second.transform.Find("ARContent");
                 first.ApplyTracking(Status.TRACKED);
                 bool firstOpen = firstContent != null && firstContent.gameObject.activeSelf;
-                first.ApplyTracking(Status.EXTENDED_TRACKED);
+                first.ApplyTracking(Status.EXTENDED_TRACKED, true);
+                bool sideHeld = firstContent != null && firstContent.gameObject.activeSelf;
+                first.ApplyTracking(Status.LIMITED, true);
+                bool limitedHeld = firstContent != null && firstContent.gameObject.activeSelf;
+                first.ApplyTracking(Status.EXTENDED_TRACKED, false);
+                bool leftViewClosed = firstContent == null || !firstContent.gameObject.activeSelf;
+                first.ApplyTracking(Status.TRACKED);
+                first.ApplyTracking(Status.NO_POSE);
                 first.Evaluate(Time.realtimeSinceStartup + 0.05f);
                 bool held = firstContent != null && firstContent.gameObject.activeSelf;
-                first.Evaluate(Time.realtimeSinceStartup + 0.25f);
+                first.Evaluate(Time.realtimeSinceStartup + ArTargetContent.LossGraceSeconds + 0.05f);
                 bool closed = firstContent == null || !firstContent.gameObject.activeSelf;
-                first.ApplyTracking(Status.TRACKED);
-                first.ApplyTracking(Status.LIMITED);
-                first.Evaluate(Time.realtimeSinceStartup + 0.25f);
-                bool limitedClosed = firstContent == null || !firstContent.gameObject.activeSelf;
                 first.ApplyTracking(Status.TRACKED);
                 second.ApplyTracking(Status.TRACKED);
                 bool onlySecond = (firstContent == null || !firstContent.gameObject.activeSelf)
                     && secondContent != null && secondContent.gameObject.activeSelf;
                 second.ApplyTracking(Status.NO_POSE);
-                second.Evaluate(Time.realtimeSinceStartup + 0.25f);
+                second.Evaluate(Time.realtimeSinceStartup + ArTargetContent.LossGraceSeconds + 0.05f);
                 bool bothClosed = (firstContent == null || !firstContent.gameObject.activeSelf)
                     && (secondContent == null || !secondContent.gameObject.activeSelf);
                 for (int i = 0; i < contents.Length; i++)
@@ -114,9 +121,11 @@ namespace BodySystemsAR.EditorTools
                         model.gameObject.SetActive(wasActive[i]);
                 }
                 report.Append("rule_open_on_tracked=").Append(firstOpen).Append('\n');
+                report.Append("rule_side_view_stays_open=").Append(sideHeld).Append('\n');
+                report.Append("rule_limited_in_view_stays_open=").Append(limitedHeld).Append('\n');
+                report.Append("rule_leave_view_hides=").Append(leftViewClosed).Append('\n');
                 report.Append("rule_hold_during_grace=").Append(held).Append('\n');
                 report.Append("rule_close_after_grace=").Append(closed).Append('\n');
-                report.Append("rule_limited_stays_closed=").Append(limitedClosed).Append('\n');
                 report.Append("rule_one_page=").Append(onlySecond).Append('\n');
                 report.Append("rule_lost_hides=").Append(bothClosed).Append('\n');
             }

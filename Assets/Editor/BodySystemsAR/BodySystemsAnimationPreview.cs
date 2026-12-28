@@ -30,20 +30,20 @@ namespace BodySystemsAR.EditorTools
             flow.Preview(0f);
             Bounds bounds = OrganBounds(flow);
             bounds.Expand(0.012f);
-            Vector3 direction = new Vector3(0.42f, 0.78f, 0.72f);
+            Vector3 direction = PhonePreview.Direction(flow.transform);
 
             float[] times = { 0f, 5f, 10f, 15f, 20f };
             for (int i = 0; i < times.Length; i++)
             {
                 flow.Preview(times[i]);
-                SaveView(bounds, direction, "t" + times[i].ToString("00") + ".png", folder, 1280, 720, 0.34f);
+                SaveView(bounds, direction, flow.transform, "t" + times[i].ToString("00") + ".png", folder, 1280, 720, 0.34f);
             }
 
             const int frameCount = 80;
             for (int i = 0; i < frameCount; i++)
             {
                 flow.Preview(i * 0.1f);
-                SaveView(bounds, direction, i.ToString("000") + ".png", frames, 854, 480, 0.34f);
+                SaveView(bounds, direction, flow.transform, i.ToString("000") + ".png", frames, 854, 480, 0.34f);
             }
 
             RestoreRenderers(hidden);
@@ -119,7 +119,7 @@ namespace BodySystemsAR.EditorTools
             }
         }
 
-        static void SaveView(Bounds bounds, Vector3 direction, string fileName, string folder, int width, int height, float distance)
+        static void SaveView(Bounds bounds, Vector3 direction, Transform flow, string fileName, string folder, int width, int height, float distance)
         {
             GameObject cameraObject = new GameObject("BodySystemsPreviewCamera");
             cameraObject.hideFlags = HideFlags.HideAndDontSave;
@@ -130,7 +130,8 @@ namespace BodySystemsAR.EditorTools
             camera.farClipPlane = 5f;
             camera.fieldOfView = 28f;
             camera.transform.position = bounds.center + direction.normalized * distance;
-            camera.transform.LookAt(bounds.center, Vector3.up);
+            Vector3 up = flow != null ? flow.up : Vector3.up;
+            camera.transform.LookAt(bounds.center, up);
             RenderTexture texture = new RenderTexture(width, height, 24);
             camera.targetTexture = texture;
             camera.Render();

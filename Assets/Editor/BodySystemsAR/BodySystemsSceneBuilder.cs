@@ -220,6 +220,7 @@ namespace BodySystemsAR.EditorTools
             if (def.Name == "bodyr2_132_urinary")
                 BuildUrinary(content.transform, log);
 
+            ArFacePhone.Apply(content.transform);
             return go;
         }
 
@@ -242,7 +243,13 @@ namespace BodySystemsAR.EditorTools
                     bool pathDiffers = dataSet != null && dataSet.stringValue != "Vuforia/BodySystemsAR.dat";
                     bool widthDiffers = width != null && Mathf.Abs(width.floatValue - Targets[i].Width) > 0.0001f;
                     bool heightDiffers = height != null && Mathf.Abs(height.floatValue - Targets[i].Height) > 0.0001f;
-                    if (nameDiffers || pathDiffers || widthDiffers || heightDiffers)
+                    SerializedProperty upgrade = serialized.FindProperty("mTrackingOptimizationNeedsUpgrade");
+                    SerializedProperty optimization = serialized.FindProperty("mTrackingOptimization");
+                    SerializedProperty motion = serialized.FindProperty("mMotionHint");
+                    bool trackingDiffers = (upgrade != null && upgrade.boolValue)
+                        || (optimization != null && optimization.intValue != 0)
+                        || (motion != null && motion.intValue != 1);
+                    if (nameDiffers || pathDiffers || widthDiffers || heightDiffers || trackingDiffers)
                     {
                         ConfigureTarget(target, Targets[i], new StringBuilder());
                         serialized.Update();
@@ -277,6 +284,15 @@ namespace BodySystemsAR.EditorTools
                 string texturePath = "Assets/Editor/Vuforia/ImageTargetTextures/BodySystemsAR/" + def.Name + "_scaled.jpg";
                 preview.objectReferenceValue = AssetDatabase.LoadAssetAtPath<Texture2D>(texturePath);
             }
+            SerializedProperty motion = serialized.FindProperty("mMotionHint");
+            if (motion != null)
+                motion.intValue = 1;
+            SerializedProperty optimization = serialized.FindProperty("mTrackingOptimization");
+            if (optimization != null)
+                optimization.intValue = 0;
+            SerializedProperty upgrade = serialized.FindProperty("mTrackingOptimizationNeedsUpgrade");
+            if (upgrade != null)
+                upgrade.boolValue = false;
             serialized.ApplyModifiedPropertiesWithoutUndo();
             log.AppendLine(def.Name + " dataset=BodySystemsAR width=" + def.Width.ToString("0.0000"));
         }

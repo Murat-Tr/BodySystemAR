@@ -122,9 +122,10 @@ namespace BodySystemsAR
                     continue;
                 float along = Mathf.Repeat(time / LoopSeconds * 2f + i / (float)redCells.Length, 1f);
                 cell.gameObject.SetActive(showOxygen);
-                cell.localPosition = new Vector3(Mathf.Lerp(-0.046f, 0.046f, along), (i % 2 == 0 ? 0.002f : -0.004f), 0.008f);
-                cell.localRotation = Quaternion.Euler(90f, 0f, 14f * i + 16f * Mathf.Sin(time * 1.1f + i));
-                cell.localScale = Vector3.one * 0.02f;
+                float bob = 0.0016f * Mathf.Sin(time * 2.4f + i);
+                cell.localPosition = new Vector3(Mathf.Lerp(-0.046f, 0.046f, Smooth(along)), (i % 2 == 0 ? 0.002f : -0.004f) + bob, 0.008f);
+                cell.localRotation = Quaternion.Euler(90f, 18f * Mathf.Sin(time * 1.4f + i), 14f * i + 16f * Mathf.Sin(time * 1.1f + i));
+                cell.localScale = Vector3.one * (0.021f * (1f + 0.04f * Mathf.Sin(time * 3f + i)));
             }
             for (int i = 0; i < oxygenDots.Length; i++)
             {
@@ -136,7 +137,7 @@ namespace BodySystemsAR
                 Vector3 origin = redCells[host] != null ? redCells[host].localPosition : Vector3.zero;
                 dot.gameObject.SetActive(showOxygen && life < 0.85f);
                 dot.localPosition = origin + new Vector3(0f, Mathf.Lerp(0.004f, 0.028f, life), 0.004f);
-                dot.localScale = Vector3.one * 0.007f;
+                dot.localScale = Vector3.one * (0.008f * (1f - life * 0.35f));
             }
 
             float defenseTime = Mathf.Clamp01((time - 11.4f) / 5.2f);

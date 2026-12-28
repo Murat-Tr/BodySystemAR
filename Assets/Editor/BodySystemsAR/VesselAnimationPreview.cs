@@ -30,7 +30,7 @@ namespace BodySystemsAR.EditorTools
             flow.Preview(0f);
             Bounds bounds = OrganBounds(flow);
             bounds.Expand(0.01f);
-            Vector3 direction = flow.transform.TransformDirection(new Vector3(0.16f, 0.1f, 1f));
+            Vector3 direction = PhonePreview.Direction(flow.transform);
             float distance = bounds.extents.magnitude / Mathf.Sin(18f * Mathf.Deg2Rad * 0.5f);
 
             float[] times = { 0f, 7.5f, 12.6f, 17.6f, 22.8f, 26.5f };

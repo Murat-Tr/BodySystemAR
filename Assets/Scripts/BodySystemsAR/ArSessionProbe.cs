@@ -87,9 +87,9 @@ namespace BodySystemsAR
             startedAt = Time.realtimeSinceStartup;
             pending.AppendLine("utc=" + System.DateTime.UtcNow.ToString("o", CultureInfo.InvariantCulture));
             pending.AppendLine("database=Vuforia/BodySystemsAR.dat");
-            pending.AppendLine("world_center=FIRST_TARGET");
-            pending.AppendLine("device_tracker=off");
-            pending.AppendLine("content_rule=TRACKED_ONLY grace_s=" + ArTargetContent.LossGraceSeconds.ToString("0.00", CultureInfo.InvariantCulture));
+            pending.AppendLine("world_center=DEVICE");
+            pending.AppendLine("device_tracker=on");
+            pending.AppendLine("content_rule=IN_VIEW grace_s=" + ArTargetContent.LossGraceSeconds.ToString("0.00", CultureInfo.InvariantCulture));
             pending.Append(early);
             early.Clear();
             WriteTrials();

@@ -25,6 +25,10 @@ namespace BodySystemsAR
 
         readonly List<Chamber> chambers = new List<Chamber>();
         readonly List<Stream> streams = new List<Stream>();
+        Transform lungRight;
+        Transform lungLeft;
+        Vector3 lungRightScale = Vector3.one;
+        Vector3 lungLeftScale = Vector3.one;
         [System.NonSerialized] bool ready;
 
         struct Chamber
@@ -109,14 +113,20 @@ namespace BodySystemsAR
             if (chambers.Count < 4)
                 return;
 
-            if (!TryRoute("PulmonaryRight", PulmonaryRight(), PulmonarySeconds, 0.58f, OxygenPoor, OxygenRich, 0.0044f))
+            if (!TryRoute("PulmonaryRight", PulmonaryRight(), PulmonarySeconds, 0.58f, OxygenPoor, OxygenRich, 0.0054f))
                 return;
-            if (!TryRoute("PulmonaryLeft", PulmonaryLeft(), PulmonarySeconds, 0.58f, OxygenPoor, OxygenRich, 0.0044f))
+            if (!TryRoute("PulmonaryLeft", PulmonaryLeft(), PulmonarySeconds, 0.58f, OxygenPoor, OxygenRich, 0.0054f))
                 return;
-            if (!TryRoute("SystemicBody", SystemicBody(), SystemicSeconds, 0.68f, OxygenRich, OxygenPoor, 0.0052f))
+            if (!TryRoute("SystemicBody", SystemicBody(), SystemicSeconds, 0.68f, OxygenRich, OxygenPoor, 0.0062f))
                 return;
-            if (!TryRoute("SystemicSvc", SystemicSvc(), SvcSeconds, 0.42f, OxygenRich, OxygenPoor, 0.004f))
+            if (!TryRoute("SystemicSvc", SystemicSvc(), SvcSeconds, 0.42f, OxygenRich, OxygenPoor, 0.005f))
                 return;
+            lungRight = transform.Find("LungRight");
+            lungLeft = transform.Find("LungLeft");
+            if (lungRight != null)
+                lungRightScale = lungRight.localScale;
+            if (lungLeft != null)
+                lungLeftScale = lungLeft.localScale;
             ready = true;
         }
 
@@ -129,8 +139,8 @@ namespace BodySystemsAR
             {
                 Chamber chamber = chambers[i];
                 float amount = chamber.Atrium ? atrial : ventricular;
-                float squeeze = chamber.Atrium ? 0.86f : 0.72f;
-                float shorten = chamber.Atrium ? 0.92f : 0.8f;
+                float squeeze = chamber.Atrium ? 0.84f : 0.68f;
+                float shorten = chamber.Atrium ? 0.9f : 0.76f;
                 float lateral = Mathf.Lerp(1f, squeeze, amount);
                 float vertical = Mathf.Lerp(1f, shorten, amount);
                 chamber.Transform.localScale = new Vector3(
@@ -138,6 +148,13 @@ namespace BodySystemsAR
                     chamber.BaseScale.y * vertical,
                     chamber.BaseScale.z * lateral);
             }
+
+            float breath = 0.5f + 0.5f * Mathf.Sin(seconds * 1.15f);
+            float swell = Mathf.Lerp(0.975f, 1.04f, breath);
+            if (lungRight != null)
+                lungRight.localScale = lungRightScale * swell;
+            if (lungLeft != null)
+                lungLeft.localScale = lungLeftScale * swell;
 
             float travel = seconds + EjectBoost(seconds);
             for (int i = 0; i < streams.Count; i++)
@@ -195,7 +212,7 @@ namespace BodySystemsAR
                 First = first,
                 Second = second,
                 Count = count,
-                Size = radius * 0.7f,
+                Size = radius * 0.92f,
                 Vertices = new Vector3[count * 6],
                 Colors = new Color[count * 6]
             };

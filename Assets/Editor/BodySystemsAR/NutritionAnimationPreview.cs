@@ -39,7 +39,7 @@ namespace BodySystemsAR.EditorTools
                 bounds.Encapsulate(OrganBounds(flow));
             }
             bounds.Expand(0.004f);
-            Vector3 direction = flow.transform.TransformDirection(new Vector3(0.04f, 0.16f, 1f));
+            Vector3 direction = PhonePreview.Direction(flow.transform);
             float aspect = 16f / 9f;
             float half = 18f * Mathf.Deg2Rad * 0.5f;
             float tangent = Mathf.Tan(half);

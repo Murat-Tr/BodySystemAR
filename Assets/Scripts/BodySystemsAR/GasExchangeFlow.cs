@@ -87,7 +87,7 @@ namespace BodySystemsAR
             if (redCellMaterial == null)
                 redCellMaterial = Solid(new Color(0.78f, 0.08f, 0.1f), 0.28f);
             if (sphere == null)
-                sphere = UvSphere(8, 12);
+                sphere = UvSphere(12, 16);
 
             Transform old = exchange.Find("GasMotion");
             if (old != null)
@@ -106,9 +106,9 @@ namespace BodySystemsAR
             carbonDioxide = new Transform[5];
             redCells = new Transform[6];
             for (int i = 0; i < oxygen.Length; i++)
-                oxygen[i] = MakeParticle("Oxygen" + i, sphere, 0.009f, oxygenMaterial);
+                oxygen[i] = MakeParticle("Oxygen" + i, sphere, 0.011f, oxygenMaterial);
             for (int i = 0; i < carbonDioxide.Length; i++)
-                carbonDioxide[i] = MakeParticle("CarbonDioxide" + i, sphere, 0.009f, carbonDioxideMaterial);
+                carbonDioxide[i] = MakeParticle("CarbonDioxide" + i, sphere, 0.011f, carbonDioxideMaterial);
             Mesh cell = redCellMesh != null ? redCellMesh : sphere;
             float cellScale = redCellMesh != null ? 1.15f : 0.0072f;
             for (int i = 0; i < redCells.Length; i++)
@@ -172,7 +172,8 @@ namespace BodySystemsAR
                 overview.localScale = Vector3.Lerp(overviewRestScale, overviewRestScale * 0.9f, zoom);
             if (exchange != null)
             {
-                exchange.localPosition = Vector3.Lerp(exchangeRest, exchangeRest + new Vector3(-0.016f, -0.004f, 0.05f), zoom);
+                Vector3 towardPhone = ArFacePhone.TowardPhone(transform);
+                exchange.localPosition = Vector3.Lerp(exchangeRest, exchangeRest + new Vector3(-0.016f, -0.004f, 0f) + towardPhone * 0.05f, zoom);
                 exchange.localScale = Vector3.Lerp(exchangeRestScale, Vector3.one * 1.08f, zoom);
             }
 
@@ -185,26 +186,29 @@ namespace BodySystemsAR
             for (int i = 0; i < oxygen.Length; i++)
             {
                 float phase = Mathf.Repeat(loop * 2.4f + i * 0.18f, 1f);
-                oxygen[i].localPosition = Vector3.Lerp(leaving, intoBlood, phase);
-                oxygen[i].localScale = showGas ? Vector3.one * 0.015f : Vector3.zero;
+                oxygen[i].localPosition = Vector3.Lerp(leaving, intoBlood, Smooth(phase));
+                float fade = Mathf.Sin(phase * Mathf.PI);
+                oxygen[i].localScale = showGas ? Vector3.one * (0.016f * Mathf.Max(0.25f, fade)) : Vector3.zero;
             }
             for (int i = 0; i < carbonDioxide.Length; i++)
             {
                 float phase = Mathf.Repeat(loop * 2.4f + 0.45f + i * 0.18f, 1f);
-                carbonDioxide[i].localPosition = Vector3.Lerp(fromBlood, arriving, phase);
-                carbonDioxide[i].localScale = showGas ? Vector3.one * 0.015f : Vector3.zero;
+                carbonDioxide[i].localPosition = Vector3.Lerp(fromBlood, arriving, Smooth(phase));
+                float fade = Mathf.Sin(phase * Mathf.PI);
+                carbonDioxide[i].localScale = showGas ? Vector3.one * (0.016f * Mathf.Max(0.25f, fade)) : Vector3.zero;
             }
             bool showCells = zoom > 0.55f;
-            Vector3 face = exchange.InverseTransformDirection(transform.forward);
+            Vector3 face = exchange.InverseTransformDirection(transform.TransformDirection(ArFacePhone.TowardPhone(transform)));
             Quaternion cellFacing = face.sqrMagnitude > 0.0001f
                 ? Quaternion.FromToRotation(Vector3.up, face)
                 : Quaternion.identity;
+            Vector3 cellLift = exchange.InverseTransformDirection(transform.TransformDirection(ArFacePhone.TowardPhone(transform))) * 0.0024f;
             for (int i = 0; i < redCells.Length; i++)
             {
                 float along = Mathf.Repeat(seconds / 5.2f + i / (float)redCells.Length, 1f);
-                redCells[i].localPosition = Sample(capillary, along) + new Vector3(0f, 0f, 0.002f);
-                redCells[i].localRotation = cellFacing;
-                float size = redCellMesh != null ? 1.15f : 0.0072f;
+                redCells[i].localPosition = Sample(capillary, along) + cellLift;
+                redCells[i].localRotation = cellFacing * Quaternion.Euler(0f, 0f, 12f * Mathf.Sin(seconds * 2.2f + i));
+                float size = redCellMesh != null ? 1.22f : 0.008f;
                 redCells[i].localScale = showCells ? Vector3.one * size : Vector3.zero;
             }
         }

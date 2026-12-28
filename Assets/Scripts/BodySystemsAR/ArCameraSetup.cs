@@ -8,7 +8,9 @@ namespace BodySystemsAR
     /// Continuous focus is requested only when the device supports it.
     /// Startup stays on MODE_DEFAULT. On Android, MODE_OPTIMIZE_QUALITY is used
     /// only when the engine accepts it and its video mode is at least 30 fps.
-    /// Device pose tracking stays off so a page that leaves the camera is not extended-tracked.
+    /// Device pose tracking stays on so a page can keep its pose from a side
+    /// angle, a partial view, or a small printed target. Content still hides
+    /// when the page leaves the camera view.
     /// </summary>
     public static class ArCameraSetup
     {
@@ -21,7 +23,7 @@ namespace BodySystemsAR
                 config.Vuforia.CameraFocusMode = FocusMode.FOCUS_MODE_CONTINUOUSAUTO;
                 config.Vuforia.CameraDeviceMode = CameraMode.MODE_DEFAULT;
                 config.Vuforia.MaxSimultaneousImageTargets = 1;
-                config.DeviceTracker.AutoInitAndStartTracker = false;
+                config.DeviceTracker.AutoInitAndStartTracker = true;
             }
 
             VuforiaApplication.Instance.OnVuforiaStarted -= OnStarted;
@@ -36,22 +38,43 @@ namespace BodySystemsAR
         {
             VuforiaBehaviour behaviour = VuforiaBehaviour.Instance;
             if (behaviour != null)
-                behaviour.SetWorldCenter(WorldCenterMode.FIRST_TARGET, null);
-            StopDevicePose();
+                behaviour.SetWorldCenter(WorldCenterMode.DEVICE, null);
+            StartDevicePose();
+            ApplyTargetTracking();
             ApplySupportedCameraSettings();
             ApplyOrientation();
         }
 
-        static void StopDevicePose()
+        static void StartDevicePose()
         {
+            VuforiaBehaviour behaviour = VuforiaBehaviour.Instance;
+            DevicePoseBehaviour pose = behaviour != null ? behaviour.DevicePoseBehaviour : null;
+            if (pose == null && behaviour != null)
+                pose = behaviour.gameObject.AddComponent<DevicePoseBehaviour>();
+            if (pose != null && !pose.enabled)
+                pose.enabled = true;
+
             DevicePoseBehaviour[] poses = Object.FindObjectsByType<DevicePoseBehaviour>(
                 FindObjectsInactive.Include, FindObjectsSortMode.None);
             for (int i = 0; i < poses.Length; i++)
             {
-                if (poses[i] != null && poses[i].enabled)
-                    poses[i].enabled = false;
+                if (poses[i] != null && !poses[i].enabled)
+                    poses[i].enabled = true;
             }
             ArSessionProbe.Note("device_pose_behaviours=" + poses.Length.ToString());
+        }
+
+        static void ApplyTargetTracking()
+        {
+            ImageTargetBehaviour[] images = Object.FindObjectsByType<ImageTargetBehaviour>(
+                FindObjectsInactive.Include, FindObjectsSortMode.None);
+            int applied = 0;
+            for (int i = 0; i < images.Length; i++)
+            {
+                if (images[i] != null && images[i].SetTrackingOptimization(TrackingOptimization.DEFAULT))
+                    applied++;
+            }
+            ArSessionProbe.Note("tracking_optimization_applied=" + applied.ToString());
         }
 
         static void OnPaused(bool paused)
