@@ -77,7 +77,12 @@ namespace BodySystemsAR
 
         void OnEnable()
         {
-            shownAt = Time.time;
+            shownAt = ArLoopClock.Open(this);
+        }
+
+        void OnDisable()
+        {
+            ArLoopClock.Close(this, shownAt);
         }
 
         void Update()
@@ -308,7 +313,7 @@ namespace BodySystemsAR
             overview.localPosition = anchorShift;
             if (heart != null)
             {
-                float beat = arterial > 0.2f ? 1f + 0.055f * Mathf.Sin(time * 7.2f) : 1f;
+                float beat = 1f + 0.06f * Mathf.Sin(time * 7.2f);
                 heart.localScale = Vector3.one * beat;
             }
 
@@ -433,8 +438,9 @@ namespace BodySystemsAR
                     continue;
                 float u = Mathf.Repeat(time / duration + i / (float)group.Length, 1f);
                 group[i].localPosition = Sample(line, u);
-                group[i].localRotation = face;
-                group[i].localScale = Vector3.one * scale;
+                group[i].localRotation = face * Quaternion.Euler(0f, 0f, 18f * Mathf.Sin(time * 3.4f + i));
+                float pulse = visible ? 1f + 0.14f * Mathf.Sin(time * 7.2f + i * 0.4f) : 0f;
+                group[i].localScale = Vector3.one * (scale * pulse);
             }
         }
 

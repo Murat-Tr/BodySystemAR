@@ -47,7 +47,12 @@ namespace BodySystemsAR
 
         void OnEnable()
         {
-            shownAt = Time.time;
+            shownAt = ArLoopClock.Open(this);
+        }
+
+        void OnDisable()
+        {
+            ArLoopClock.Close(this, shownAt);
         }
 
         void Update()
@@ -194,8 +199,9 @@ namespace BodySystemsAR
                     ? Vector3.Lerp(start, mouthPoint, along / 0.45f)
                     : Vector3.Lerp(mouthPoint, stomachPoint, (along - 0.45f) / 0.55f);
                 bites[i].gameObject.SetActive(visible);
-                bites[i].localPosition = position;
-                bites[i].localScale = Vector3.one * 0.0074f;
+                bites[i].localPosition = position + new Vector3(0f, 0.0011f * Mathf.Sin(time * 5f + i), 0f);
+                bites[i].localScale = Vector3.one * (0.0074f * (1f + 0.08f * Mathf.Sin(time * 6f + i)));
+                bites[i].localRotation = Quaternion.Euler(time * 50f + i * 20f, time * 30f, 0f);
             }
         }
 
@@ -225,11 +231,12 @@ namespace BodySystemsAR
                     continue;
                 float along = Mathf.Repeat((time + i * duration / group.Length) / duration, 1f);
                 item.gameObject.SetActive(visible);
-                item.localPosition = Sample(points, along);
-                float scale = size;
+                item.localPosition = Sample(points, along) + new Vector3(0f, 0.0008f * Mathf.Sin(time * 4.4f + i), 0f);
+                float scale = size * (1f + 0.1f * Mathf.Sin(time * 5.1f + i));
                 if (fadeOut && along > 0.86f)
                     scale *= 1f - Smooth((along - 0.86f) / 0.14f);
                 item.localScale = Vector3.one * scale;
+                item.localRotation = Quaternion.Euler(0f, time * 40f + i * 15f, 8f * Mathf.Sin(time * 3f + i));
             }
         }
 

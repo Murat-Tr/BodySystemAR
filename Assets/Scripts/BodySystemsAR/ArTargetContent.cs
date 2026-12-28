@@ -8,28 +8,38 @@ namespace BodySystemsAR
     /// TRACKED always shows. EXTENDED_TRACKED and LIMITED keep showing when the
     /// page is still in view, including a side or oblique angle. The content
     /// hides when the page leaves the camera, even if a pose is still estimated.
-    /// A new tracked page closes the previous page. Showing the content again
-    /// restarts that page's animation because the content object is re-enabled.
+    /// A page must stay recognized briefly before it opens, so a one-frame
+    /// false hit does not start the animation. The same page resumes its loop
+    /// if it returns within a short time. A new tracked page closes the previous page.
     /// </summary>
     [RequireComponent(typeof(ObserverBehaviour))]
     [DefaultExecutionOrder(10001)]
     public class ArTargetContent : MonoBehaviour
     {
         public const float LossGraceSeconds = 0.35f;
+        public const float AcquireSeconds = 0.18f;
+        public const float ResumeSeconds = 2f;
+        public const float LeaveGraceSeconds = 0.12f;
         const float ViewPadding = 0.2f;
 
         static ArTargetContent shownOwner;
+        static ArTargetContent lastClosed;
+        static float lastClosedAt = -1f;
 
         [SerializeField] Transform content;
         ObserverBehaviour observer;
         ImageTargetBehaviour imageTarget;
         float lostAt = -1f;
+        float seenAt = -1f;
+        float leftViewAt = -1f;
         bool shown;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics()
         {
             shownOwner = null;
+            lastClosed = null;
+            lastClosedAt = -1f;
         }
 
         void Awake()
@@ -48,6 +58,8 @@ namespace BodySystemsAR
                 ArFacePhone.Apply(content);
                 if (content.GetComponent<ArContentFit>() == null)
                     content.gameObject.AddComponent<ArContentFit>();
+                if (content.GetComponent<ArOrganLife>() == null)
+                    content.gameObject.AddComponent<ArOrganLife>();
                 content.gameObject.SetActive(false);
             }
             shown = false;
@@ -69,7 +81,7 @@ namespace BodySystemsAR
         void LateUpdate()
         {
             if (observer != null)
-                ApplyTracking(observer.TargetStatus.Status);
+                Drive(observer.TargetStatus.Status, PageStillInView(), Time.realtimeSinceStartup);
             Evaluate(Time.realtimeSinceStartup);
             if (shown && content != null && content.gameObject.activeSelf)
                 ArFacePhone.FaceCamera(content, ViewCamera());
@@ -78,8 +90,41 @@ namespace BodySystemsAR
         void OnTargetStatusChanged(ObserverBehaviour behaviour, TargetStatus status)
         {
             ArSessionProbe.NoteStatus(behaviour.TargetName, status.Status, status.StatusInfo);
-            ApplyTracking(status.Status);
-            Evaluate(Time.realtimeSinceStartup);
+        }
+
+        void Drive(Status status, bool pageInView, float now)
+        {
+            if (ShouldShow(status, pageInView))
+            {
+                lostAt = -1f;
+                leftViewAt = -1f;
+                if (shown)
+                    return;
+                if (seenAt < 0f)
+                    seenAt = now;
+                if (now - seenAt < AcquireSeconds)
+                    return;
+                Show(CanResume(now));
+                return;
+            }
+
+            seenAt = -1f;
+            if (!shown)
+                return;
+
+            if (status != Status.NO_POSE && !pageInView)
+            {
+                if (leftViewAt < 0f)
+                    leftViewAt = now;
+                if (now - leftViewAt >= LeaveGraceSeconds)
+                    Hide();
+                return;
+            }
+
+            leftViewAt = -1f;
+
+            if (lostAt < 0f)
+                lostAt = now;
         }
 
         /// <summary>
@@ -99,7 +144,8 @@ namespace BodySystemsAR
             if (ShouldShow(status, pageInView))
             {
                 lostAt = -1f;
-                Show();
+                seenAt = -1f;
+                Show(false);
                 return;
             }
 
@@ -176,17 +222,36 @@ namespace BodySystemsAR
             return Camera.main;
         }
 
+        bool CanResume(float now)
+        {
+            return lastClosed == this && lastClosedAt >= 0f && now - lastClosedAt <= ResumeSeconds;
+        }
+
         void Show()
+        {
+            Show(false);
+        }
+
+        void Show(bool resume)
         {
             if (shownOwner != null && shownOwner != this)
                 shownOwner.Hide();
             shownOwner = this;
             lostAt = -1f;
+            seenAt = -1f;
+            leftViewAt = -1f;
             if (shown)
                 return;
             shown = true;
+            ArLoopClock.AllowResume(resume);
             if (content != null)
                 content.gameObject.SetActive(true);
+            ArLoopClock.AllowResume(false);
+            if (lastClosed == this)
+            {
+                lastClosed = null;
+                lastClosedAt = -1f;
+            }
             ArSessionProbe.NoteContent(name, true);
         }
 
@@ -194,7 +259,14 @@ namespace BodySystemsAR
         {
             if (shownOwner == this)
                 shownOwner = null;
+            if (shown)
+            {
+                lastClosed = this;
+                lastClosedAt = Time.realtimeSinceStartup;
+            }
             lostAt = -1f;
+            seenAt = -1f;
+            leftViewAt = -1f;
             if (!shown && (content == null || !content.gameObject.activeSelf))
                 return;
             shown = false;

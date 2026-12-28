@@ -23,6 +23,8 @@ namespace BodySystemsAR
         readonly List<Vector3> alveoli = new List<Vector3>();
         Transform overview;
         Transform exchange;
+        Transform[] sacs;
+        Vector3[] sacScale;
         Vector3 exchangeRest;
         Vector3 exchangeRestScale;
         Vector3 overviewRestScale;
@@ -43,7 +45,12 @@ namespace BodySystemsAR
 
         void OnEnable()
         {
-            shownAt = Time.time;
+            shownAt = ArLoopClock.Open(this);
+        }
+
+        void OnDisable()
+        {
+            ArLoopClock.Close(this, shownAt);
         }
 
         void Update()
@@ -80,6 +87,7 @@ namespace BodySystemsAR
             exchange = transform.Find("Exchange");
             if (exchange == null)
                 return;
+            CollectSacs();
             if (oxygenMaterial == null)
                 oxygenMaterial = Solid(new Color(0.35f, 0.9f, 1f), 0.35f);
             if (carbonDioxideMaterial == null)
@@ -182,6 +190,7 @@ namespace BodySystemsAR
             Vector3 fromBlood = Sample(capillary, 0.72f);
             Vector3 leaving = sac + (intoBlood - sac).normalized * 0.0125f;
             Vector3 arriving = sac + (fromBlood - sac).normalized * 0.0125f;
+            BreatheSacs(seconds, zoom);
             bool showGas = zoom > 0.62f;
             for (int i = 0; i < oxygen.Length; i++)
             {
@@ -210,6 +219,42 @@ namespace BodySystemsAR
                 redCells[i].localRotation = cellFacing * Quaternion.Euler(0f, 0f, 12f * Mathf.Sin(seconds * 2.2f + i));
                 float size = redCellMesh != null ? 1.22f : 0.008f;
                 redCells[i].localScale = showCells ? Vector3.one * size : Vector3.zero;
+            }
+        }
+
+        void CollectSacs()
+        {
+            var found = new List<Transform>();
+            if (exchange != null)
+                CollectNamed(exchange, "Alveol", found);
+            sacs = found.ToArray();
+            sacScale = new Vector3[sacs.Length];
+            for (int i = 0; i < sacs.Length; i++)
+                sacScale[i] = sacs[i].localScale;
+        }
+
+        static void CollectNamed(Transform root, string prefix, List<Transform> found)
+        {
+            for (int i = 0; i < root.childCount; i++)
+            {
+                Transform child = root.GetChild(i);
+                if (child.name.StartsWith(prefix))
+                    found.Add(child);
+                CollectNamed(child, prefix, found);
+            }
+        }
+
+        void BreatheSacs(float seconds, float zoom)
+        {
+            if (sacs == null)
+                return;
+            float breath = zoom > 0.4f ? 1f + 0.07f * Mathf.Sin(seconds * 2.3f) : 1f;
+            for (int i = 0; i < sacs.Length; i++)
+            {
+                if (sacs[i] == null)
+                    continue;
+                float local = breath * (1f + 0.025f * Mathf.Sin(seconds * 2.3f + i * 0.6f));
+                sacs[i].localScale = sacScale[i] * local;
             }
         }
 

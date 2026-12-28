@@ -13,6 +13,11 @@ namespace BodySystemsAR
 
         static readonly string[] RegionOrder = { "mouth", "pharynx", "esophagus", "stomach", "small", "large" };
         static readonly float[] RegionEnd = { 0.08f, 0.13f, 0.34f, 0.54f, 0.84f, 1f };
+        static readonly string[] GutNames =
+        {
+            "Duodenum", "Jejunum", "Ileum", "Caecum", "AscendingColon",
+            "TransverseColon", "DescendingColon", "SigmoidColon", "Rectum"
+        };
 
         [SerializeField] TextAsset pathAsset;
         [SerializeField] Material foodMaterial;
@@ -21,6 +26,8 @@ namespace BodySystemsAR
         readonly List<Vector3> points = new List<Vector3>();
         readonly List<string> regions = new List<string>();
         readonly List<Transform> esophagus = new List<Transform>();
+        readonly List<Transform> gut = new List<Transform>();
+        readonly List<Vector3> gutScale = new List<Vector3>();
         Transform stomach;
         Transform wave;
         Vector3 liver;
@@ -39,7 +46,12 @@ namespace BodySystemsAR
 
         void OnEnable()
         {
-            shownAt = Time.time;
+            shownAt = ArLoopClock.Open(this);
+        }
+
+        void OnDisable()
+        {
+            ArLoopClock.Close(this, shownAt);
         }
 
         void Update()
@@ -74,6 +86,7 @@ namespace BodySystemsAR
 
             stomach = transform.Find("Stomach");
             CollectEsophagus();
+            CollectGut();
             if (foodMaterial == null)
                 foodMaterial = Solid(new Color(0.78f, 0.48f, 0.16f), 0.5f);
             if (nutrientMaterial == null)
@@ -143,6 +156,20 @@ namespace BodySystemsAR
             esophagus.Sort((a, b) => b.localPosition.y.CompareTo(a.localPosition.y));
         }
 
+        void CollectGut()
+        {
+            gut.Clear();
+            gutScale.Clear();
+            for (int i = 0; i < GutNames.Length; i++)
+            {
+                Transform segment = transform.Find(GutNames[i]);
+                if (segment == null)
+                    continue;
+                gut.Add(segment);
+                gutScale.Add(segment.localScale);
+            }
+        }
+
         Transform MakeSphere(string name, float radius, Material material)
         {
             GameObject go = new GameObject(name);
@@ -182,10 +209,12 @@ namespace BodySystemsAR
                 float radius = region == "mouth" ? 0.0054f : 0.0074f;
                 float chew = region == "mouth" ? 1f + 0.08f * Mathf.Sin(seconds * 9f + i) : 1f;
                 food[i].localScale = new Vector3(radius * 1.15f * chew, radius * 0.82f, radius * chew);
+                food[i].localRotation = Quaternion.Euler(seconds * 46f + i * 28f, seconds * 31f + i * 17f, 12f * Mathf.Sin(seconds * 3.2f + i));
             }
 
             PinchEsophagus(seconds, loop);
             ChurnStomach(seconds, loop);
+            SqueezeGut(seconds);
             Absorb(seconds, loop);
         }
 
@@ -201,6 +230,20 @@ namespace BodySystemsAR
             wave.localPosition = position;
             float squeeze = 0.68f + 0.32f * (0.5f + 0.5f * Mathf.Sin(seconds * 7.2f));
             wave.localScale = new Vector3(0.013f * squeeze, 0.0052f, 0.013f * squeeze);
+        }
+
+        void SqueezeGut(float seconds)
+        {
+            for (int i = 0; i < gut.Count; i++)
+            {
+                Transform segment = gut[i];
+                if (segment == null)
+                    continue;
+                float wave = Mathf.Sin(seconds * 3.6f - i * 0.72f);
+                float squeeze = 1f - 0.055f * Mathf.Max(0f, wave);
+                Vector3 rest = gutScale[i];
+                segment.localScale = new Vector3(rest.x * squeeze, rest.y * (1f + 0.03f * wave), rest.z * squeeze);
+            }
         }
 
         void ChurnStomach(float seconds, float loop)

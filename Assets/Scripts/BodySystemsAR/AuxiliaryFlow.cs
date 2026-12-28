@@ -34,7 +34,12 @@ namespace BodySystemsAR
 
         void OnEnable()
         {
-            shownAt = Time.time;
+            shownAt = ArLoopClock.Open(this);
+        }
+
+        void OnDisable()
+        {
+            ArLoopClock.Close(this, shownAt);
         }
 
         void Update()
@@ -157,11 +162,13 @@ namespace BodySystemsAR
                     continue;
                 float along = Mathf.Repeat((time + i * duration / group.Length) / duration, 1f);
                 item.gameObject.SetActive(visible);
-                item.localPosition = Sample(path, along) + ArFacePhone.TowardPhone(item.parent) * forward;
-                float scale = size;
+                item.localPosition = Sample(path, along) + ArFacePhone.TowardPhone(item.parent) * forward
+                    + Vector3.up * (0.0012f * Mathf.Sin(time * 4.6f + i));
+                float scale = size * (1f + 0.1f * Mathf.Sin(time * 5.5f + i));
                 if (fadeOut && along > 0.92f)
                     scale *= 1f - Smooth((along - 0.92f) / 0.08f);
                 item.localScale = Vector3.one * scale;
+                item.localRotation = Quaternion.Euler(0f, time * 35f + i * 16f, 10f * Mathf.Sin(time * 2.8f + i));
             }
         }
 

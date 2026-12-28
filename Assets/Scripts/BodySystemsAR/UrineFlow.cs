@@ -24,6 +24,10 @@ namespace BodySystemsAR
         Transform overview;
         Transform section;
         Transform bladder;
+        Transform kidneyLeft;
+        Transform kidneyRight;
+        Vector3 kidneyLeftScale = Vector3.one;
+        Vector3 kidneyRightScale = Vector3.one;
         Vector3 sectionRest;
         Vector3 sectionRestScale;
         Vector3 overviewRestScale;
@@ -52,7 +56,12 @@ namespace BodySystemsAR
 
         void OnEnable()
         {
-            shownAt = Time.time;
+            shownAt = ArLoopClock.Open(this);
+        }
+
+        void OnDisable()
+        {
+            ArLoopClock.Close(this, shownAt);
         }
 
         void Update()
@@ -87,6 +96,12 @@ namespace BodySystemsAR
             overview = transform.Find("Overview");
             section = overview != null ? overview.Find("Section") : null;
             bladder = overview != null ? overview.Find("Bladder") : null;
+            kidneyLeft = overview != null ? overview.Find("KidneyLeft") : null;
+            kidneyRight = overview != null ? overview.Find("KidneyRight") : null;
+            if (kidneyLeft != null)
+                kidneyLeftScale = kidneyLeft.localScale;
+            if (kidneyRight != null)
+                kidneyRightScale = kidneyRight.localScale;
             if (overview == null || section == null)
                 return;
 
@@ -214,6 +229,11 @@ namespace BodySystemsAR
             }
 
             bool showBlood = time >= 5f && time < 12f && zoom < 0.82f;
+            float kidneyPulse = showBlood ? 1f + 0.04f * Mathf.Sin(seconds * 2.4f) : 1f;
+            if (kidneyLeft != null)
+                kidneyLeft.localScale = kidneyLeftScale * kidneyPulse;
+            if (kidneyRight != null)
+                kidneyRight.localScale = kidneyRightScale * kidneyPulse;
             PlaceGroup(bloodLeft, paths["blood_in_l"], time, 4.6f, showBlood, 0.016f, 0.016f);
             PlaceGroup(bloodRight, paths["blood_in_r"], time, 4.6f, showBlood, 0.016f, 0.016f);
             PlaceGroup(venousLeft, paths["blood_out_l"], time + 0.6f, 4.8f, showBlood, 0.016f, 0.016f);

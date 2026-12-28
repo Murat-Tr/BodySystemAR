@@ -49,7 +49,12 @@ namespace BodySystemsAR
 
         void OnEnable()
         {
-            shownAt = Time.time;
+            shownAt = ArLoopClock.Open(this);
+        }
+
+        void OnDisable()
+        {
+            ArLoopClock.Close(this, shownAt);
         }
 
         void Update()
@@ -166,7 +171,10 @@ namespace BodySystemsAR
             emulsion.localScale = Vector3.one * Mathf.Lerp(0.001f, 1.9f, fat);
 
             if (gallbladder != null)
-                gallbladder.localScale = Vector3.one * (1f + 0.08f * store);
+            {
+                float fill = 1f + 0.1f * store - 0.14f * release;
+                gallbladder.localScale = new Vector3(fill, 1f + 0.04f * store - 0.08f * release, fill);
+            }
 
             PlaceAlong(bileStore, "store", time, 3.2f, store > 0.35f, 0.0034f, false, new Vector3(0f, 0f, 0.0004f));
             PlaceAlong(bileFlow, "release", time, 3.4f, release > 0.35f, 0.0034f, true, new Vector3(0f, 0f, 0.0004f));
@@ -245,11 +253,12 @@ namespace BodySystemsAR
                     continue;
                 float along = Mathf.Repeat((time + i * duration / group.Length) / duration, 1f);
                 item.gameObject.SetActive(visible);
-                item.localPosition = Sample(points, along) + extra;
-                float scale = size;
+                item.localPosition = Sample(points, along) + extra + new Vector3(0f, 0.0007f * Mathf.Sin(time * 5.2f + i), 0f);
+                float scale = size * (1f + 0.12f * Mathf.Sin(time * 6.4f + i));
                 if (fadeOut && along > 0.88f)
                     scale *= 1f - Smooth((along - 0.88f) / 0.12f);
                 item.localScale = Vector3.one * scale;
+                item.localRotation = Quaternion.Euler(time * 40f + i * 18f, time * 28f, 0f);
             }
         }
 

@@ -35,7 +35,12 @@ namespace BodySystemsAR
 
         void OnEnable()
         {
-            shownAt = Time.time;
+            shownAt = ArLoopClock.Open(this);
+        }
+
+        void OnDisable()
+        {
+            ArLoopClock.Close(this, shownAt);
         }
 
         void Update()
@@ -200,8 +205,9 @@ namespace BodySystemsAR
                 float travel = direction < 0f ? -time * speed : time * speed;
                 float x = Mathf.Repeat(travel + i * (span / group.Length), span) - span * 0.5f;
                 item.gameObject.SetActive(visible);
-                item.localPosition = new Vector3(x, -0.004f + (i % 3) * 0.0045f, 0.01f);
-                item.localScale = Vector3.one * size;
+                item.localPosition = new Vector3(x, -0.004f + (i % 3) * 0.0045f + 0.0014f * Mathf.Sin(time * 3.6f + i), 0.01f);
+                item.localScale = Vector3.one * (size * (1f + 0.08f * Mathf.Sin(time * 4.2f + i)));
+                item.localRotation = Quaternion.Euler(time * 30f + i * 12f, 20f * i, 0f);
             }
         }
 

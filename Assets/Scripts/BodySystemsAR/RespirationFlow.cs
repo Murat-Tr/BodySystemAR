@@ -36,7 +36,12 @@ namespace BodySystemsAR
 
         void OnEnable()
         {
-            shownAt = Time.time;
+            shownAt = ArLoopClock.Open(this);
+        }
+
+        void OnDisable()
+        {
+            ArLoopClock.Close(this, shownAt);
         }
 
         void Update()
@@ -184,7 +189,8 @@ namespace BodySystemsAR
                     continue;
                 }
                 Vector3 position = Sample(useRight ? right : left, along) + towardPhone * 0.0055f;
-                air[i].localPosition = position;
+                air[i].localPosition = position + towardPhone * (0.0011f * Mathf.Sin(travel * 14f + i));
+                air[i].localRotation = Quaternion.Euler(travel * 80f + i * 20f, i * 35f, 0f);
                 float fade = 1f;
                 if (along < 0.12f)
                     fade = along / 0.12f;

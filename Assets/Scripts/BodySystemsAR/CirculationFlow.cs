@@ -76,7 +76,12 @@ namespace BodySystemsAR
 
         void OnEnable()
         {
-            shownAt = Time.time;
+            shownAt = ArLoopClock.Open(this);
+        }
+
+        void OnDisable()
+        {
+            ArLoopClock.Close(this, shownAt);
         }
 
         void Update()
@@ -458,10 +463,12 @@ namespace BodySystemsAR
                 float u = Mathf.Repeat(travel / stream.Duration + i / (float)stream.Count, 1f);
                 Vector3 position = Catmull(stream.Path, u);
                 Color color = u < stream.ColorSwitch ? stream.First : stream.Second;
+                float beat = 1f + 0.18f * Mathf.Sin(travel * (Mathf.PI * 2f / BeatSeconds) + i * 0.35f);
+                float size = stream.Size * beat;
                 int vertex = i * 6;
                 for (int v = 0; v < 6; v++)
                 {
-                    vertices[vertex + v] = position + Octa[v] * stream.Size;
+                    vertices[vertex + v] = position + Octa[v] * size;
                     colors[vertex + v] = color;
                 }
             }
