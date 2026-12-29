@@ -41,5 +41,11 @@ Thumbs.db
 Assets/Resources/VuforiaConfiguration.asset
 Assets/Resources/VuforiaConfiguration.asset.meta
 
+# Local signing material and delivery archive
+Final_Teslim/imza/
+*.jks
+*.keystore
+Final_Teslim.zip
+
 # Copyrighted textbook PDF and Image Target masters
 SourceMaterials/
